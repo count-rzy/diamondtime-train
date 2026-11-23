@@ -94,6 +94,8 @@ See [portable build and data notes](docs/PORTABLE-WINDOWS.md), [local edition en
 
 **Special thanks to Sonya (Ryuko)** — for her contributions, guidance, patience, and for helping me grow as a developer. Some journeys begin long before the train leaves the station.
 
+**Also special thanks to Hayko (KernelPanicKid) for mading linux version**
+
 The stable v1.0 documentation will include a longer acknowledgement, as recorded in the [stable documentation plan](docs/STABLE-1.0-DOCUMENTATION-TODO.md).
 
 <div align="center">
