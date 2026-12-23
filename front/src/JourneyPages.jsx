@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Plus, TrainFront } from 'lucide-react'
 import { api } from './api'
-import Scene from './Scene'
+import './ticket.css'
 
 export function CreateJourney({ embedded = false, onCreated }) {
   useLanguage()
@@ -52,22 +52,22 @@ export function CreateJourney({ embedded = false, onCreated }) {
       submitting.current = false
     }
   }
+  const total =
+    durationMinutes +
+    (durationMinutes >= 60
+      ? plannedBreaks.reduce((sum, item) => sum + Number(item.duration_minutes), 0)
+      : 0)
+  const printedTime = [Math.floor(total / 60), total % 60]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(':')
   return (
-    <>
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">{t('ui.a_new_departure')}</span>
-          <h1>
-            {t('ui.where_to_next')}
-            <span className="heading-star">✦</span>
-          </h1>
-          <p>{t('ui.give_this_stretch_of_time_a_destination_worth_reaching')}</p>
-        </div>
-      </div>
-      <div className={`create-layout ${embedded ? 'create-embedded' : ''}`}>
-        <form className="panel create-form" onSubmit={submit}>
-          <span className="eyebrow">{t('ui.your_ticket')}</span>
-          <h2>{t('ui.plan_your_journey')}</h2>
+    <div className={`create-layout ticket-office ${embedded ? 'create-embedded' : ''}`}>
+      <form className="create-form rail-ticket" onSubmit={submit}>
+        <div className="ticket-fields">
+          <header className="ticket-head">
+            <span>✦ LAST TRAIN</span>
+            <span>{t('ui.your_ticket')}</span>
+          </header>
           <div className="form-stack">
             <label>
               <span>{t('ui.journey_name')}</span>
@@ -78,18 +78,7 @@ export function CreateJourney({ embedded = false, onCreated }) {
                 placeholder={t('ui.final_exams_a_new_project_a_quiet_afternoon')}
               />
             </label>
-            <label>
-              <span>
-                {t('ui.what_are_you_working_toward')} <em>{t('ui.optional')}</em>
-              </span>
-              <textarea
-                name="description"
-                maxLength="2000"
-                rows="3"
-                placeholder={t('ui.a_note_to_your_future_self')}
-              />
-            </label>
-            <div className="field-row">
+            <div className="field-row ticket-stations">
               <label>
                 <span>{t('ui.starting_station')}</span>
                 <input
@@ -145,6 +134,17 @@ export function CreateJourney({ embedded = false, onCreated }) {
                 />
               </label>
             </div>
+            <label>
+              <span>
+                {t('ui.what_are_you_working_toward')} <em>{t('ui.optional')}</em>
+              </span>
+              <textarea
+                name="description"
+                maxLength="2000"
+                rows="2"
+                placeholder={t('ui.a_note_to_your_future_self')}
+              />
+            </label>
             {durationMinutes >= 60 && (
               <div className="break-planner">
                 <div className="break-planner-heading">
@@ -225,27 +225,31 @@ export function CreateJourney({ embedded = false, onCreated }) {
                 {translateMessage(error)}
               </p>
             )}
-            <button className="button primary" disabled={busy}>
-              {busy ? t('ui.departing') : t('ui.begin_journey')} <ArrowRight size={17} />
-            </button>
           </div>
-        </form>
-        {!embedded && (
-          <div className="create-aside">
-            <Scene progress={0} running={false} title={t('ui.your_new_beginning')} />
-            <div className="panel">
-              <span className="eyebrow">{t('ui.a_note_for_the_road')}</span>
-              <h3>{t('ui.the_best_time_to_begin_is_now')}</h3>
-              <p>
-                {t(
-                  'ui.your_clock_starts_when_you_depart_you_can_pause_along_the_way_and_your_notes_will_always_be_here_when_you_return',
-                )}{' '}
-              </p>
+        </div>
+        <aside className="ticket-stub">
+          <div className="ticket-print" aria-hidden="true">
+            <div className="rail-emblem">
+              <svg viewBox="0 0 48 28" fill="currentColor" shapeRendering="crispEdges">
+                <path
+                  d="M2 4h18v3h-2v9h5V9h10V7h-2V4h9v3h-2v3h3v8h3v3H2v-4h2V7H2zm6 4v6h6V8z"
+                  fillRule="evenodd"
+                />
+                <path d="M6 21h8v4H6zm13 0h8v4h-8zm13 0h7v4h-7zM1 26h46v2H1zM30 0h6v2h-6zm-9 1h6v2h-6z" />
+              </svg>
             </div>
           </div>
-        )}
-      </div>
-    </>
+          <div className="ticket-time">
+            <span>{t('ui.travel_time')}</span>
+            <output>{printedTime}</output>
+          </div>
+          <div className="punch-strip" aria-hidden="true" />
+          <button className="button primary" disabled={busy}>
+            {busy ? t('ui.departing') : t('ui.begin_journey')} <ArrowRight size={17} />
+          </button>
+        </aside>
+      </form>
+    </div>
   )
 }
 

@@ -38,15 +38,6 @@ function path(ctx, points, width, color) {
   ctx.stroke()
 }
 
-function steppedHill(ctx, x, y, size, colors) {
-  for (let level = 0; level < 5; level++) {
-    ctx.fillStyle = colors[level % colors.length]
-    ctx.fillRect(x - size + level * 5, y + level * 5, (size - level * 5) * 2, 5)
-  }
-  ctx.fillStyle = '#c5c3a8'
-  ctx.fillRect(x - 5, y + 1, 10, 3)
-}
-
 function tree(ctx, x, y, rand) {
   const height = 5 + Math.floor(rand() * 5)
   ctx.fillStyle = '#101f29'
@@ -72,74 +63,141 @@ function building(ctx, x, y, size, color) {
 
 function terrain(ctx, region, seed) {
   const rand = random(hashSeed(`${seed}:${region.id}`))
-  const wet = region.id === 'lake' || region.id === 'bridge'
-  const mountain = region.id === 'mountain' || region.id === 'tunnel'
-  const urban = region.id === 'city' || region.id === 'industry'
-  ctx.fillStyle = '#273b3a'
-  ctx.fillRect(0, 0, WIDTH, HEIGHT)
-  for (let y = 0; y < HEIGHT; y += 8) {
-    for (let x = 0; x < WIDTH; x += 8) {
-      const n = rand()
-      ctx.fillStyle = n < 0.35 ? '#30483f' : n < 0.72 ? '#344b42' : '#3e5549'
-      ctx.fillRect(x, y, 8, 8)
-      if (rand() > 0.74) {
-        ctx.fillStyle = '#536653'
-        ctx.fillRect(x + 2, y + 3, 3, 2)
+  const { id } = region
+  const urban = id === 'city' || id === 'industry'
+  const rocky = id === 'mountain' || id === 'tunnel'
+  const fill = (color, x, y, w, h) => {
+    ctx.fillStyle = color
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h))
+  }
+  const ground = urban
+    ? ['#46515a', '#48535c', '#50575c']
+    : rocky
+      ? ['#757a72', '#666f70', '#626966']
+      : ['#52694b', '#526446', '#5a714e']
+  for (let y = 0; y < HEIGHT; y += 5)
+    for (let x = 0; x < WIDTH; x += 5) {
+      fill(ground[Math.floor(rand() * 3)], x, y, 5, 5)
+      if (rand() > 0.83) fill('#dfd0a342', x + 1, y + 2, 3, 1)
+    }
+  if (urban) {
+    const block = id === 'industry' ? 94 : 52
+    for (let x = -8; x < WIDTH; x += block) {
+      fill('#252f38', x, 0, 6, HEIGHT)
+      for (let y = 0; y < HEIGHT; y += 46) {
+        fill('#202c38', x, y, block, 5)
+        if (id === 'industry') {
+          if (y === 92 || y === 138 || rand() < 0.28) {
+            for (let k = 0; k < 5; k++) {
+              const left = x + 10 + k * 15
+              fill('#242b32', left, y + 9, 12, 29)
+              fill(['#606c70', '#844d33', '#315361'][Math.floor(rand() * 3)], left, y + 8, 10, 26)
+              for (let j = 0; j < 5; j++) fill('#ffffff24', left, y + 10 + j * 5, 10, 1)
+            }
+            continue
+          }
+          fill('#282832', x + 13, y + 12, 64, 31)
+          for (let j = 0; j < 3; j++) {
+            fill('#9a6045', x + 12 + j * 20, y + 9, 19, 28)
+            fill('#d19666', x + 12 + j * 20, y + 9, 5, 28)
+          }
+          if (rand() > 0.35) {
+            fill('#25262d', x + 57, y - 8, 8, 29)
+            for (let k = 0; k < 3; k++) fill('#d0a076', x + 57, y - 6 + k * 9, 8, 3)
+          }
+        } else {
+          for (let j = 0; j < 2; j++) {
+            const h = 9 + Math.floor(rand() * 21)
+            const a = x + 11 + j * 20
+            fill('#1a2536', a + 3, y + 35 - h, 16, h + 5)
+            fill('#354357', a, y + 32 - h, 16, h)
+            fill('#a0a4a1', a, y + 30 - h, 16, 4)
+            for (let k = 0; k < h - 5; k += 5)
+              for (let l = 0; l <= 9; l += 5)
+                fill(rand() > 0.4 ? '#ffc46e' : '#71879b', a + 2 + l, y + 36 - h + k, 3, 2)
+          }
+        }
       }
     }
+    if (id === 'industry')
+      for (const y of [147, 157, 167])
+        path(
+          ctx,
+          [
+            [32, 109],
+            [134, y],
+            [395, y],
+            [465, 109],
+          ],
+          3,
+          '#241f28',
+        )
+    return
   }
-  // Pixelated contour marks make the ground read as a surveyed map.
-  ctx.fillStyle = '#718474'
-  for (let index = 0; index < 42; index++) {
-    const x = Math.floor(rand() * 60) * 8
-    const y = Math.floor(rand() * 25) * 8
-    ctx.fillRect(x, y, 8 + Math.floor(rand() * 4) * 8, 1)
+  if (id === 'village') {
+    for (let x = 10; x < 480; x += 68)
+      for (let y = 5; y < HEIGHT; y += 54) {
+        fill(rand() > 0.5 ? '#b29251' : '#73814d', x, y, 62, 48)
+        for (let j = 0; j < 42; j += 5) fill('#503c304d', x, y + j, 62, 2)
+        building(ctx, x + 8 + Math.floor(rand() * 29), y + 14, 13, '#daab72')
+      }
+    path(
+      ctx,
+      [
+        [0, 66],
+        [160, 66],
+        [230, 148],
+        [500, 148],
+      ],
+      5,
+      '#ddc28b',
+    )
   }
-  if (wet) {
-    ctx.fillStyle = '#152f42'
-    for (let y = 0; y < HEIGHT; y += 4) {
-      const center =
-        region.id === 'lake' ? 265 + Math.sin(y / 32) * 23 : 245 + Math.sin(y / 24) * 18
-      const width = region.id === 'lake' ? 90 : 34
-      ctx.fillRect(Math.floor((center - width) / 4) * 4, y, width * 2, 4)
+  if (rocky) {
+    for (let x = 0; x < 520; x += 34)
+      for (const edge of [0, 1]) {
+        const size = 22 + Math.floor(rand() * 18)
+        const base = edge ? 220 : 60 + Math.floor(rand() * 14)
+        for (let row = 0; row < size; row += 2) {
+          const y = base - size * 2 + row * 2
+          fill(row < size * 0.28 ? '#fbedd7' : '#a3aba2', x - row, y, row + 1, 4)
+          fill(row < size * 0.23 ? '#b8d4d7' : '#475867', x, y, row + 1, 4)
+        }
+      }
+  }
+  const water = (x, y) => {
+    if (id === 'lake')
+      return (
+        Math.hypot((x - 232) / 198, (y - 12) / 96) +
+          0.04 * Math.sin(x / 17) +
+          0.04 * Math.cos(y / 9) <
+        1
+      )
+    if (id === 'bridge')
+      return Math.abs(x - 245 - 30 * Math.sin(y / 31)) < 61 + 8 * Math.cos(y / 11)
+    if (id === 'forest') return Math.abs(x - 316 - 42 * Math.sin(y / 49)) < 9
+    return false
+  }
+  for (let y = 0; y < HEIGHT; y += 3)
+    for (let x = 0; x < WIDTH; x += 4) {
+      if (!water(x, y)) continue
+      const beach = !water(x - 6, y) || !water(x + 6, y) || !water(x, y + 6)
+      fill(beach ? '#b8a375' : '#265975', x, y, 4, 3)
+      if (!beach && rand() > 0.91) fill('#80acc0', x, y, 4, 1)
     }
-    for (let index = 0; index < 90; index++) {
-      const x = 185 + Math.floor(rand() * 160)
-      const y = Math.floor(rand() * HEIGHT)
-      ctx.fillStyle = rand() > 0.5 ? '#426879' : '#315368'
-      ctx.fillRect(x, y, 3 + Math.floor(rand() * 8), 1)
-    }
+  const count = id === 'forest' ? 610 : rocky ? 80 : id === 'village' ? 50 : 240
+  for (let i = 0; i < count; i++) {
+    const x = Math.floor(rand() * WIDTH),
+      y = Math.floor(rand() * HEIGHT)
+    if (!water(x, y + 4)) tree(ctx, x, y, rand)
   }
-  if (mountain) {
-    for (let index = 0; index < 12; index++) {
-      const x = Math.floor(rand() * 500)
-      const y = index % 2 ? 145 + Math.floor(rand() * 50) : 4 + Math.floor(rand() * 35)
-      steppedHill(ctx, x, y, 13 + Math.floor(rand() * 13), ['#536461', '#68736d', '#394d4d'])
-    }
-  }
-  if (urban || region.id === 'village') {
-    const count = urban ? 65 : 28
-    for (let index = 0; index < count; index++) {
-      const x = 20 + Math.floor(rand() * 455)
-      const y = Math.floor(rand() * 188)
-      const size = urban ? 7 + Math.floor(rand() * 10) : 8 + Math.floor(rand() * 5)
-      building(ctx, x, y, size, urban ? '#53636b' : '#756b59')
-    }
-  }
-  const trees = urban ? 90 : mountain ? 130 : wet ? 150 : 260
-  for (let index = 0; index < trees; index++) {
-    const x = 10 + Math.floor(rand() * 480)
-    const y = 8 + Math.floor(rand() * 188)
-    if (wet && x > 170 && x < 345) continue
-    tree(ctx, x, y, rand)
-  }
-  if (region.id === 'industry') {
-    for (const x of [105, 155, 352]) {
-      building(ctx, x, 35, 23, '#45545a')
-      ctx.fillStyle = '#263540'
-      ctx.fillRect(x + 5, 12, 5, 22)
-      ctx.fillStyle = '#7c877e'
-      ctx.fillRect(x + 6, 8, 3, 4)
+  if (id === 'forest') for (const x of [117, 137, 391]) building(ctx, x, 58, 12, '#bc8259')
+  if (id === 'lake') {
+    for (const x of [150, 177, 349]) fill('#785035', x, 73, 5, 40)
+    for (const x of [107, 205, 318]) {
+      fill('#d0b184', x, 55, 11, 3)
+      fill('#efe6c2', x + 5, 46, 2, 9)
+      fill('#fff2d6', x + 1, 50, 4, 4)
     }
   }
 }
@@ -197,21 +255,36 @@ function railway(ctx, points, fraction, region) {
   }
   traveled.push(pointOnTrack(pixels, fraction))
   if (traveled.length > 1) path(ctx, traveled, 2, '#edbf76')
-  if (region.id === 'bridge' || region.id === 'lake') {
-    const [x, y] = pointOnTrack(pixels, 0.5)
-    ctx.fillStyle = '#172938'
-    for (const side of [-1, 1]) {
-      ctx.fillRect(x - 24, y + side * 11, 48, 3)
-      for (const dx of [-18, 0, 18]) ctx.fillRect(x + dx, y + side * 12, 3, 10)
+  if (region.id === 'bridge') {
+    for (let i = 0; i <= 12; i++) {
+      const [x, y] = pointOnTrack(pixels, 0.3 + i * 0.031)
+      ctx.fillStyle = '#342930'
+      ctx.fillRect(x - 2, y - 12, 5, 27)
+      ctx.fillStyle = '#b9875d'
+      ctx.fillRect(x - 1, y - 11, 2, 24)
     }
+    for (const dy of [-10, 10])
+      path(
+        ctx,
+        pixels.filter(([x]) => x > 145 && x < 335).map(([x, y]) => [x, y + dy]),
+        3,
+        '#c6996b',
+      )
+    path(ctx, pixels, 4, '#6f5546')
+    path(ctx, traveled, 2, '#edbf76')
   }
-  if (region.id === 'tunnel' || region.id === 'mountain') {
-    const [x, y] = pointOnTrack(pixels, 0.5)
-    ctx.fillStyle = '#68726b'
-    ctx.fillRect(x - 16, y - 12, 32, 24)
-    ctx.fillStyle = '#1a252b'
-    ctx.fillRect(x - 12, y - 7, 24, 14)
-    path(ctx, pixels, 2, '#d3b27d')
+  if (region.id === 'tunnel') {
+    const bore = pixels.filter(([x]) => x > 117 && x < 379)
+    path(ctx, bore, 27, '#393b40')
+    path(ctx, bore, 18, '#151a26')
+    for (const [x, y] of [bore[0], bore.at(-1)]) {
+      ctx.fillStyle = '#b8a17a'
+      ctx.fillRect(x - 6, y - 16, 12, 32)
+      ctx.fillStyle = '#101725'
+      ctx.fillRect(x - 4, y - 10, 8, 20)
+    }
+    path(ctx, bore, 2, '#908675')
+    path(ctx, traveled, 2, '#edbf76')
   }
   for (const fraction of [0.1, 0.88]) {
     const [x, y] = pointOnTrack(pixels, fraction)
@@ -226,7 +299,7 @@ function railway(ctx, points, fraction, region) {
   }
 }
 
-export function drawAtlasMap(canvas, region, seed, fraction) {
+export function drawAtlasMap(canvas, region, seed, fraction, palette) {
   if (!canvas || !region) return
   const ctx = canvas.getContext('2d')
   if (!ctx) return
@@ -234,6 +307,12 @@ export function drawAtlasMap(canvas, region, seed, fraction) {
   canvas.height = HEIGHT
   ctx.imageSmoothingEnabled = false
   terrain(ctx, region, seed)
+  if (palette) {
+    ctx.fillStyle = palette.skyBottom + '46'
+    ctx.fillRect(0, 0, WIDTH, HEIGHT)
+    ctx.fillStyle = 'rgba(5,13,36,' + palette.stars * 0.56 + ')'
+    ctx.fillRect(0, 0, WIDTH, HEIGHT)
+  }
   railway(ctx, atlasTrack(region.points), fraction, region)
   ctx.fillStyle = '#d0ac75'
   for (let x = 0; x < WIDTH; x += 25) {

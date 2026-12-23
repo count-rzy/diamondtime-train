@@ -35,7 +35,7 @@ it('keeps the outgoing scenery until the incoming image loads and then cleans it
   expect(container.querySelector('.rail-scene-enter image').getAttribute('href')).toBe(
     '/art/rail-tunnel-v3.png',
   )
-  act(() => vi.advanceTimersByTime(500))
+  act(() => vi.advanceTimersByTime(4000))
   expect(container.querySelector('.rail-scene-exit')).toBeNull()
   expect(container.querySelector('.rail-region-art').getAttribute('href')).toBe(
     '/art/rail-tunnel-v3.png',

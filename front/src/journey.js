@@ -126,9 +126,26 @@ function mixHex(a, b, t) {
 
 export function atmosphere(progress, durationMinutes = 60) {
   const position = (Math.max(0, Math.min(100, progress)) / 100) * (palettes.length - 1)
-  const first = Math.floor(position)
-  const next = Math.min(first + 1, palettes.length - 1)
-  const t = position - first
+  return blendPhases(position)
+}
+
+// A complete local day per region. The final leg ends at night; earlier
+// legs spend their last sixth returning to dawn across the shared boundary.
+export function regionAtmosphere(world, setting, fallback = 0) {
+  const fixed = palettes.findIndex((p) => p.name.toLowerCase() === setting)
+  if (fixed >= 0) return blendPhases(fixed)
+  if (!world?.region) return atmosphere(fallback)
+  if (world.arriving) return atmosphere(100)
+  const last = world.region.index === world.route.length - 1
+  const position = world.regionFraction * (last ? 5 : 6)
+  const part = position % 1
+  return blendPhases(Math.floor(position) + part * part * (3 - 2 * part))
+}
+
+function blendPhases(position) {
+  const first = Math.floor(position) % palettes.length
+  const next = (first + 1) % palettes.length
+  const t = position % 1
   const a = palettes[first],
     b = palettes[next]
   return {
@@ -144,6 +161,8 @@ export function atmosphere(progress, durationMinutes = 60) {
     stars: a.stars + (b.stars - a.stars) * t,
     moon: a.moon + (b.moon - a.moon) * t,
     glow: a.glow + (b.glow - a.glow) * t,
-    name: translate('atmosphere.' + palettes[Math.round(position)].name.toLowerCase()),
+    name: translate(
+      'atmosphere.' + palettes[Math.round(position) % palettes.length].name.toLowerCase(),
+    ),
   }
 }

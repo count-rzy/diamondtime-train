@@ -12,7 +12,7 @@ import {
   Settings2,
   Ticket,
 } from 'lucide-react'
-import { atmosphere, formatTime, journeyStage } from './journey'
+import { regionAtmosphere, formatTime, journeyStage } from './journey'
 import PixelWorld from './PixelWorld'
 
 export default function Compartment({
@@ -37,16 +37,11 @@ export default function Compartment({
   onExitImmersive,
 }) {
   useLanguage()
-  const fixed = { dawn: 0, morning: 20, afternoon: 40, sunset: 60, twilight: 80, night: 99 }[
-    settings.atmosphere
-  ]
-  const palette = atmosphere(
-    fixed ?? progress,
-    fixed === undefined ? journey?.duration_minutes || 60 : 60,
-  )
+  const palette = regionAtmosphere(world, settings.atmosphere, progress)
   const arrived = journey?.status === 'completed'
   const moving = (preview || journey?.status === 'active') && !arrived && !settings.reduced_motion
-  const slowing = progress >= 92 && moving
+  const approach = preview ? 1 : Math.min(1, (world?.secondsToStop ?? remaining) / 16)
+  const speed = moving ? approach * (settings.animation_intensity === 'gentle' ? 0.45 : 1) : 0
   const scene = arrived ? 'depot' : world?.region?.scene || 'valley'
   const elapsed =
     journey?.status === 'completed'
@@ -54,17 +49,19 @@ export default function Compartment({
       : Math.max(0, (journey?.duration_minutes || 0) * 60 - remaining)
   return (
     <section
-      className={`compartment ${settings.crisp_pixels === false ? 'smooth-pixels' : ''} ${moving ? 'in-motion' : ''} ${slowing ? 'slowing' : ''} ${arrived ? 'at-station' : ''} ${settings.reduced_motion ? 'reduced' : ''} ${settings.animation_intensity === 'gentle' ? 'motion-gentle' : ''}`}
+      className={`compartment ${settings.crisp_pixels === false ? 'smooth-pixels' : ''} ${moving ? 'in-motion' : ''} ${arrived ? 'at-station' : ''} ${settings.reduced_motion ? 'reduced' : ''} ${settings.animation_intensity === 'gentle' ? 'motion-gentle' : ''}`}
       aria-label={t('ui.train_compartment')}
     >
       <PixelWorld
+        key={journey?.id}
         palette={palette}
         progress={progress}
         particles={settings.ambient_particles !== false}
         weather={settings.weather_effects !== false}
         scene={scene}
         event={world?.event}
-        motionRate={slowing ? Math.max(0.15, (100 - progress) / 8) : 1}
+        motionRate={speed}
+        reduced={settings.reduced_motion}
       />
       <div className="cabin-vignette" />
       <div className="cabin-heading">

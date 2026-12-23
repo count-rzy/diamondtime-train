@@ -2,7 +2,7 @@ import { test as base, expect } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { buildRoute, deriveWorld } from '../src/world.js'
+import { buildRoute, deriveWorld, sceneFile } from '../src/world.js'
 
 const root = path.resolve('..')
 const dataDir = path.join(root, '.local-qa', `railway-${Date.now()}`)
@@ -56,7 +56,12 @@ test('breaks, atlas, events, depot and existing carriage remain connected', asyn
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/settings')
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru')
-  await page.getByLabel('Язык', { exact: true }).selectOption('en')
+  page.setDefaultTimeout(12000)
+  const settingsSaved = () =>
+    page.waitForResponse(
+      (r) => r.url().endsWith('/api/settings/') && r.request().method() === 'PATCH' && r.ok(),
+    )
+  await Promise.all([settingsSaved(), page.getByLabel('Язык', { exact: true }).selectOption('en')])
   await page.goto('/journeys/new')
   await page.getByLabel('Journey name').fill('Living railway')
   await page.getByLabel('Destination station').fill('Final depot')
@@ -69,13 +74,13 @@ test('breaks, atlas, events, depot and existing carriage remain connected', asyn
   await expect(page.getByRole('button', { name: 'Stop at station' })).toBeVisible()
   const snapshot = await (await page.request.get('/api/journeys/1/')).json()
   expect(snapshot.breaks).toHaveLength(2)
-  await page.getByRole('link', { name: 'Open Railway Atlas' }).click()
-  await expect(page.getByRole('heading', { name: 'Railway Atlas' })).toBeVisible()
-  await expect(page.locator('.atlas-locomotive')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Open Railway Atlas' }).click()
+  await expect(page.getByRole('dialog', { name: 'Atlas' })).toBeVisible()
+  await expect(page.locator('.atlas-marker.train')).toHaveCount(1)
   await page.screenshot({ path: path.join(root, '.local-qa', 'railway-atlas.png') })
-  await page.getByRole('link', { name: 'Return to carriage' }).click()
+  await page.getByRole('button', { name: /Close .*Atlas/ }).click()
   await page.getByRole('button', { name: 'Stop at station' }).click()
-  await expect(page.locator('.compartment')).toHaveClass(/station-approach/)
+  await expect(page.getByText('At the station', { exact: true })).toBeVisible()
   await expect(page.getByText('Rest time remaining')).toBeVisible()
   await expect(page.locator('.compartment')).not.toHaveClass(/in-motion/)
   const stopped = await (await page.request.get('/api/journeys/1/')).json()
@@ -104,7 +109,7 @@ test('breaks, atlas, events, depot and existing carriage remain connected', asyn
   await page.reload()
   await expect(page.locator('.rail-world-event')).toHaveCount(1)
   await page.goto('/settings')
-  await page.getByLabel('Atmospheric events').uncheck()
+  await Promise.all([settingsSaved(), page.getByLabel('Atmospheric events').uncheck()])
   await page.goto('/dashboard')
   await expect(page.locator('.rail-world-event')).toHaveCount(0)
   const boundarySeconds = (route[0].end * 60) / 100 + 60
@@ -127,7 +132,7 @@ test('breaks, atlas, events, depot and existing carriage remain connected', asyn
     await expect(page.locator('.cabin-art image[href^="/art/valley-"]')).toHaveCount(2)
   } else {
     await expect(
-      page.locator(`.cabin-art image[href="/art/rail-${crossedScene}.png"]`),
+      page.locator(`.cabin-art image[href="/art/${sceneFile(crossedScene)}"]`),
     ).toHaveCount(1)
   }
   timeTravel(

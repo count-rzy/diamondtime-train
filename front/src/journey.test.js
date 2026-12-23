@@ -1,6 +1,8 @@
+import { deriveWorld, buildRoute } from './world'
 import { describe, expect, it } from 'vitest'
 import {
   atmosphere,
+  regionAtmosphere,
   formatTime,
   journeyStage,
   progressFromRemaining,
@@ -31,4 +33,26 @@ describe('journey clock', () => {
     expect(journeyStage(75)).toBe('Far country')
     expect(journeyStage(100)).toBe('Arrival')
   })
+})
+
+it('cycles through six local phases continuously on a multi-hour route and honors overrides', () => {
+  const trip = { id: 31, status: 'active', duration_minutes: 1060, elapsed_seconds: 0 }
+  const route = buildRoute(trip)
+  const phases = ['dawn', 'morning', 'afternoon', 'sunset', 'twilight', 'night']
+  expect(new Set(route.map((r) => r.id)).size).toBe(8)
+  for (const part of route) {
+    const last = part.index === route.length - 1
+    for (const [index, name] of phases.entries()) {
+      const distance = part.start + (part.end - part.start) * (index / (last ? 5 : 6))
+      const world = deriveWorld(trip, distance * 0.6)
+      expect(regionAtmosphere(world).name.toLowerCase()).toBe(name)
+      expect(regionAtmosphere(world, 'night').stage).toBe('night')
+    }
+    if (!last) {
+      const at = part.end * 0.6
+      expect(regionAtmosphere(deriveWorld(trip, at - 0.01)).skyTop).toBe(
+        regionAtmosphere(deriveWorld(trip, at)).skyTop,
+      )
+    }
+  }
 })
