@@ -142,8 +142,14 @@ def frontend(request, path=""):
         if not candidate.is_file():
             raise Http404
         return FileResponse(candidate.open("rb"))
+    status = 200
     if path not in ("", "dashboard", "journeys/new", "diary", "atlas", "statistics", "history", "settings", "login", "register"):
-        raise Http404
+        # Let the router paint its missing-platform screen on direct navigations.
+        # Never substitute HTML for API calls or file requests.
+        if (request.method != "GET" or "text/html" not in request.headers.get("Accept", "")
+                or path.split("/")[0] in {"api", "art", "assets"} or "." in path):
+            raise Http404
+        status = 404
     if not (root / "index.html").is_file():
         return HttpResponse("Run setup.bat to build Last Train.", status=503)
-    return FileResponse((root / "index.html").open("rb"), content_type="text/html")
+    return FileResponse((root / "index.html").open("rb"), content_type="text/html", status=status)

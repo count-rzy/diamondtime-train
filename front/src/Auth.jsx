@@ -30,7 +30,7 @@ export function Protected({ children }) {
   if (loading) return <div className="page-loading">{t('ui.preparing_the_platform')}</div>
   if (error)
     return (
-      <div className="panel" role="alert">
+      <div className="panel server-alert" role="alert">
         {t('ui.local_server_unavailable')} {error}
         {t('ui.run_start_bat_then')}{' '}
         <button onClick={() => window.location.reload()}>{t('ui.retry')}</button>

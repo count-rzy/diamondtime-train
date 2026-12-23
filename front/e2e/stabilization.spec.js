@@ -1,37 +1,8 @@
-import { test as base, expect } from '@playwright/test'
-import { execFileSync } from 'node:child_process'
+import { test, expect } from './isolated-app'
 import fs from 'node:fs'
 import path from 'node:path'
 import { hashSeed } from '../src/world.js'
-
-const root = path.resolve('..')
-const dataDir = path.join(root, '.local-qa', `scenery-${Date.now()}`)
-const output = path.join(root, '.local-qa', 'stabilization-browser')
-const python = path.join(root, 'back/.venv/Scripts/python.exe')
-const env = { ...process.env, LASTTRAIN_DATA_DIR: dataDir, LASTTRAIN_PORT: '8894' }
-const launcher = (command, args = []) =>
-  execFileSync(python, [path.join(root, 'back/launcher.py'), command, ...args], {
-    cwd: root,
-    env,
-    encoding: 'utf8',
-  })
-const test = base.extend({
-  serverURL: [
-    async ({}, use) => {
-      launcher('init')
-      launcher('start', ['--no-browser'])
-      try {
-        const { port } = JSON.parse(fs.readFileSync(path.join(dataDir, 'server.json')))
-        await use(`http://127.0.0.1:${port}`)
-      } finally {
-        launcher('stop')
-      }
-    },
-    { scope: 'worker' },
-  ],
-  baseURL: async ({ serverURL }, use) => use(serverURL),
-})
-
+const output = path.resolve('../.local-qa/stabilization-browser')
 const seedFor = (offset) => {
   for (let index = 0; index < 1000; index++) {
     const candidate = `scene-${index}`

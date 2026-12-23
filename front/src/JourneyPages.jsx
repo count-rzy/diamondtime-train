@@ -1,7 +1,9 @@
 import { t, useLanguage, formatDate, formatNumber, translateMessage } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Plus, TrainFront } from 'lucide-react'
+import RailIllustration from './RailIllustration'
+import { deriveWorld, sceneFile } from './world'
+import { ArrowRight, Plus } from 'lucide-react'
 import { api } from './api'
 import './ticket.css'
 
@@ -253,6 +255,17 @@ export function CreateJourney({ embedded = false, onCreated }) {
   )
 }
 
+function JourneyPrint({ journey }) {
+  const scene = deriveWorld(journey).region?.scene
+  const art = scene === 'valley' ? 'valley-sunset.png' : sceneFile(scene)
+  return (
+    <div className="history-icon" aria-hidden="true">
+      <img loading="lazy" src={'/art/' + art} alt="" />
+      <span>№ {String(journey.id).padStart(4, '0')}</span>
+    </div>
+  )
+}
+
 export function HistoryPage() {
   useLanguage()
 
@@ -305,9 +318,7 @@ export function HistoryPage() {
         <div className="history-list">
           {items.map((j) => (
             <article className="panel history-card" key={j.id}>
-              <div className="history-icon">
-                <TrainFront size={25} />
-              </div>
+              <JourneyPrint journey={j} />
               <div>
                 <span className="eyebrow">
                   {formatDate(j.started_at)} · {t('status.' + j.status).toUpperCase()}
@@ -340,6 +351,7 @@ export function HistoryPage() {
       ) : (
         !loading && (
           <div className="panel empty-state">
+            <RailIllustration kind="train" />
             <h2>{t('ui.no_journeys_yet')}</h2>
             <p>{t('ui.your_first_one_is_waiting_at_the_platform')}</p>
             <Link to="/journeys/new" className="button primary">

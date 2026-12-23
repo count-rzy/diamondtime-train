@@ -12,6 +12,7 @@ import '@fontsource/noto-sans/cyrillic-500.css'
 import '@fontsource/noto-sans/cyrillic-600.css'
 import '@fontsource/noto-sans/cyrillic-700.css'
 import './style.css'
+import './interiors.css'
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

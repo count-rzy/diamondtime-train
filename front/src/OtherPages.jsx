@@ -1,13 +1,14 @@
 import { t, useLanguage, formatDate, formatDuration, translateMessage } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, Check, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
+import { ArrowRight, Check, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
 import { api } from './api'
 import DataManagement from './DataManagement'
 import { getLanguage, setLanguage, formatNumber } from './i18n'
 import { useTrainAudio } from './TrainAudio'
 import { useAuth } from './Auth'
 import { formatTime } from './journey'
+import RailIllustration from './RailIllustration'
 
 export function DiaryPage() {
   useLanguage()
@@ -303,7 +304,7 @@ export function DiaryPage() {
       ) : (
         !loading && (
           <div className="panel empty-state">
-            <BookOpen size={32} />
+            <RailIllustration kind="diary" />
             <h2>{search ? t('ui.no_notes_found') : t('ui.an_empty_page_full_of_possibility')}</h2>
             <p>
               {search
@@ -338,7 +339,11 @@ function Metric({ label, value, detail }) {
   return (
     <div className="panel metric">
       <span className="eyebrow">{label}</span>
-      <strong>{value}</strong>
+      <strong className="counter">
+        {Array.from(value).map((digit, i) => (
+          <span key={i}>{digit}</span>
+        ))}
+      </strong>
       <small>{detail}</small>
     </div>
   )
@@ -377,6 +382,7 @@ export function StatisticsPage() {
         <p className="muted">{t('ui.gathering_your_journey_records')}</p>
       ) : stats.total_journeys === 0 ? (
         <div className="panel empty-state">
+          <RailIllustration kind="time" />
           <h2>{t('ui.every_record_starts_at_zero')}</h2>
           <p>{t('ui.begin_a_journey_and_this_page_will_grow_with_you')}</p>
           <Link to="/journeys/new" className="button primary">
@@ -417,7 +423,7 @@ export function StatisticsPage() {
                   <strong>{formatTime(stats.total_travel_seconds)}</strong>
                 </div>
                 <div className="chart-track">
-                  <span style={{ width: '100%' }} />
+                  <span style={{ width: stats.total_travel_seconds ? '100%' : '0%' }} />
                 </div>
               </div>
               <div className="bar-row">
@@ -540,6 +546,7 @@ export function SettingsPage() {
       )}
       <div className="settings-grid">
         <section className="panel">
+          <RailIllustration kind="profile" />
           <span className="eyebrow">{t('ui.your_profile')}</span>
           <h2>{t('ui.traveler_details')}</h2>
           <form className="form-stack" onSubmit={saveProfile}>

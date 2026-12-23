@@ -18,7 +18,7 @@ import Atlas from './Atlas'
 import { DiaryPage, StatisticsPage, SettingsPage } from './OtherPages'
 import MusicPlayer from './MusicPlayer'
 import { CompartmentOverlayContext } from './CompartmentOverlays'
-import Scene from './Scene'
+import RailIllustration from './RailIllustration'
 import { TrainAudioProvider, TrainSoundStatus } from './TrainAudio'
 
 // Small enamel pictograms on the carriage directory, on a 16px grid.
@@ -131,7 +131,10 @@ function Shell() {
               ✦ LAST TRAIN
             </Link>
           </header>
-          <main className={`content ${immersive ? 'immersive-content' : ''}`}>
+          <main
+            data-room={location.pathname.slice(1)}
+            className={`content ${immersive ? 'immersive-content' : ''}`}
+          >
             <Outlet />
           </main>
           <MusicPlayer
@@ -157,8 +160,8 @@ function NotFound() {
 
   return (
     <main className="not-found">
-      <Scene progress={100} title={t('ui.end_of_the_line')} />
       <div>
+        <RailIllustration kind="train" />
         <span className="eyebrow">{t('ui.404_wrong_platform')}</span>
         <h1>{t('ui.this_train_doesn_t_stop_here')}</h1>
         <p>{t('ui.let_s_get_you_back_on_track')}</p>
