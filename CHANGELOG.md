@@ -2,6 +2,20 @@
 
 This changelog follows the project's documented development milestones. The v0.1, v0.2 and v0.3 headings are organizational summaries, not claims about exact tagged releases or dates. Newest milestone first.
 
+## v1.5.0 — Windows portable stable release (23 December 2026)
+
+### Added and improved
+
+- Living scenery with continuously moving regional parallax, route pacing, stops and arrival.
+- Expanded Railway Atlas, day and region progression, and illustrated paper tickets.
+- Redesigned interior pages, radio controls and local audio HTTP Range support.
+- Verified Windows portable lifecycle, browser journeys, diary, atlas, data migration and binary replacement.
+
+### Known limitations
+
+- Backup restoration through Settings is not supported; retain separate backups.
+- Closing a browser tab does not stop the local server; use Stop Last Train.exe.
+
 ## v1.0.0-exp.1 — Last Train v1.0 EXP
 
 ### Added
