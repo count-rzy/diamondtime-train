@@ -88,9 +88,17 @@ On Windows, install Python 3.12–3.14 and Node.js 22 or 24 LTS. From the reposi
 
 See [portable build and data notes](docs/PORTABLE-WINDOWS.md), [local edition engineering notes](docs/LOCAL-EDITION.md), and the [development changelog](CHANGELOG.md).
 
+## License and attribution
+
+The original Last Train project code and documentation are distributed under the **[MIT License](LICENSE)**, to the extent the project maintainer owns or is authorized to license those contributions.
+
+**Copyright © 2026 Suren Ayvazyan (COUnT / count-rzy).** Redistributions of the licensed work or substantial portions must retain the copyright notice and MIT license text. This license does **not** require displaying the author's name in an application's UI, nor prevent forks, redistribution or rebranding. If credit in the UI is important, keep the existing **Credits** section or add an About/Credits view in your derivative.
+
+Third-party software, fonts, and contributed material remain subject to their own applicable licenses and rights. Bundled fonts have their own [OFL license texts](docs/licenses/). Attribution and ownership of contributions by others are not superseded by this license.
+
 ## Credits
 
-**Created by COUnT (count-rzy).**
+**Created by Suren Ayvazyan (COUnT / count-rzy).**
 
 **Special thanks to Sonya (Ryuko)** — for her contributions, guidance, patience, and for helping me grow as a developer. Some journeys begin long before the train leaves the station.
 
