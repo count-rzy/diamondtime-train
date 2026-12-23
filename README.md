@@ -23,6 +23,8 @@
 
 > **Experimental pre-release.** Last Train v1.0 EXP is an early release and some workflows may still have bugs. Create a backup before major updates. In-app backup restoration is not yet supported.
 
+> **Source vs download (23 Dec 2026):** `main` includes newer scenery, paper tickets and interior redesigns. The linked `v1.0.0-exp.1` ZIP is **older** and does not contain those updates. [The next portable build checklist](docs/releases/v1.0.0-exp.2.md) is prepared, but no new binary has been released yet.
+
 ## The journey
 
 Last Train gives focused time a sense of place. Choose a route and a duration; work moves the train forward, planned breaks become station stops, and the timer ends with an arrival. A warm-lit pixel-art carriage and changing landscapes make the passing minutes visible, while your diary keeps the moments worth remembering.
