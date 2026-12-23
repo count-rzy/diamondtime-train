@@ -226,7 +226,7 @@ test('immersive journey form validates and creates one journey', async ({ page }
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/dashboard')
   await page.getByRole('button', { name: 'FINISH', exact: true }).click()
-  await expect(page.getByText("You've arrived.")).toBeVisible()
+  await expect(page.getByText("You've arrived.")).toBeVisible({ timeout: 10000 })
   const initialCount = await page.evaluate(() =>
     fetch('/api/journeys/')
       .then((response) => response.json())

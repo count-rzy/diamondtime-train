@@ -1,0 +1,317 @@
+/* Ticket stock and the punched counterfoil share the carriage's paper texture. */
+.object-overlay-dialog.journey-overlay {
+  width: min(880px, 100%);
+  border: 4px solid #48302a;
+  background: #493026;
+  box-shadow:
+    0 0 0 2px #bd925e,
+    0 0 0 6px #21181b,
+    10px 16px 0 #080d17b0;
+}
+.journey-overlay .object-overlay-toolbar {
+  background: linear-gradient(#233d3dce, #132d32ee), url('/art/panel-texture.png');
+  border-bottom: 3px solid #b88b57;
+  color: #ffe6af;
+  padding-left: 22px;
+}
+.journey-overlay .object-overlay-toolbar strong:before {
+  content: '◆';
+  margin-right: 12px;
+  color: #d8a75c;
+}
+.journey-overlay .object-overlay-toolbar button {
+  color: #ffe6af;
+}
+.journey-overlay .object-overlay-scroll {
+  padding: 10px;
+  scrollbar-color: #ba946c #311f1b;
+}
+.create-layout.ticket-office {
+  display: block;
+  width: min(100%, 900px);
+  margin: auto;
+  container-type: inline-size;
+}
+.ticket-office .rail-ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 29%;
+  padding: 0;
+  color: #2f2523;
+  background: #eed7a7 url('/art/paper-texture.png') repeat;
+  box-shadow: 5px 6px 0 #180f16a6;
+  --print: #234340;
+  --wine: #8b3828;
+  --pixel: 'Press Start 2P', monospace;
+}
+.ticket-fields,
+.ticket-stub {
+  min-width: 0;
+  padding: 24px;
+}
+.ticket-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--print);
+  font: 13px/1.5 var(--pixel);
+  border-bottom: 5px double currentColor;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+.ticket-head span:last-child {
+  font-size: 9px;
+  color: var(--wine);
+  text-align: right;
+}
+.rail-ticket .form-stack {
+  gap: 13px;
+}
+.rail-ticket .form-stack label {
+  font-size: 13px;
+  font-weight: 800;
+  gap: 3px;
+  color: #57392a;
+  min-width: 0;
+}
+.rail-ticket .form-stack label em {
+  color: #68513d;
+  font-size: 12px;
+}
+.rail-ticket .form-stack :is(input, textarea) {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2px solid #846443;
+  min-height: 36px;
+  background: #fff7de63;
+  padding: 7px 9px;
+  font:
+    600 16px/1.35 'Noto Sans',
+    sans-serif;
+  color: #142f32;
+}
+.rail-ticket .form-stack :is(input, textarea)::placeholder {
+  color: #725c46;
+  font-weight: 400;
+  font-size: 14px;
+}
+.rail-ticket .form-stack :is(input, textarea):focus,
+.rail-ticket :focus-visible {
+  outline: 3px solid var(--print);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+.rail-ticket .form-stack :is(input, textarea):focus {
+  background: #fff2d4;
+}
+.rail-ticket .form-stack textarea {
+  min-height: 54px;
+}
+.rail-ticket .field-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.rail-ticket .field-row.ticket-stations {
+  position: relative;
+  gap: 38px;
+}
+.ticket-stations:after {
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  transform: translateX(-50%);
+  content: '➜';
+  color: var(--wine);
+  font-size: 20px;
+}
+.rail-ticket .duration-row input {
+  font: 15px/1.2 var(--pixel);
+  padding: 9px;
+}
+.rail-ticket .break-planner {
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 2px dashed #98744e;
+  background: none;
+  font-size: 13px;
+}
+.rail-ticket .break-planner .button {
+  background: #e1bf88;
+  border: 2px solid #865332;
+  color: #51321f;
+  padding: 6px 9px;
+  font:
+    700 13px/1.35 'Noto Sans',
+    sans-serif;
+  min-height: 36px;
+  border-radius: 0;
+  box-shadow: 2px 2px 0 #926745;
+}
+.rail-ticket .break-planner .button:hover {
+  background: #fadfa4;
+}
+.rail-ticket .break-planner-heading {
+  flex-wrap: wrap;
+}
+.rail-ticket .break-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.ticket-stub {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 20px;
+  background: #ad712420;
+  position: relative;
+  border-left: 3px dashed #986b47;
+}
+.ticket-stub:before,
+.ticket-stub:after {
+  content: '';
+  width: 20px;
+  height: 10px;
+  position: absolute;
+  top: 0;
+  left: -11px;
+  background: #493026;
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 75% 50%, 75% 100%, 25% 100%, 25% 50%, 0 50%);
+}
+.ticket-stub:after {
+  top: auto;
+  bottom: 0;
+  transform: rotate(180deg);
+}
+.ticket-print {
+  position: relative;
+  height: 160px;
+  outline: 2px solid #795037;
+  outline-offset: 3px;
+  background:
+    linear-gradient(#68422b08, #35160b52),
+    url('/art/rail-bridge.png') 30% 50% / cover;
+  image-rendering: pixelated;
+  filter: sepia(0.42);
+}
+.rail-emblem {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 62px;
+  height: 62px;
+  padding: 6px;
+  background: #efd39b;
+  color: #742a1e;
+  border: 4px double;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transform: rotate(-12deg);
+}
+.rail-emblem svg {
+  width: 100%;
+}
+.ticket-time {
+  text-align: center;
+  color: var(--wine);
+  font: 9px/1.7 var(--pixel);
+}
+.ticket-time output {
+  display: block;
+  font: clamp(19px, 3.2cqw, 29px)/1.25 var(--pixel);
+  color: var(--print);
+  margin-top: 12px;
+}
+.punch-strip {
+  height: 12px;
+  background: radial-gradient(circle, #785537 2px, transparent 3px) 0 0/12px 12px;
+}
+.ticket-stub .button.primary {
+  width: 100%;
+  min-height: 62px;
+  font: 10px/1.65 var(--pixel);
+  color: #fff2c5;
+  background: #224d47;
+  border: 3px solid #132f30;
+  box-shadow:
+    inset 0 2px #688b72,
+    0 4px #12262a;
+  border-radius: 0;
+  padding: 10px 6px;
+  white-space: normal;
+}
+.ticket-stub .button.primary:hover {
+  background: #315f52;
+  color: #fff9d8;
+}
+@container (max-width:690px) {
+  .ticket-office .rail-ticket {
+    grid-template-columns: 100%;
+  }
+  .ticket-fields,
+  .ticket-stub {
+    padding: 16px;
+  }
+  .ticket-stub {
+    border-left: none;
+    border-top: 3px dashed #97663e;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+    align-items: center;
+  }
+  .ticket-stub:before,
+  .ticket-stub:after,
+  .punch-strip {
+    display: none;
+  }
+  .ticket-print {
+    height: 70px;
+  }
+  .rail-emblem {
+    width: 46px;
+    height: 46px;
+  }
+  .ticket-stub .button.primary {
+    grid-column: 1/-1;
+    min-height: 48px;
+  }
+  .ticket-head {
+    font-size: 10px;
+  }
+  .ticket-head span:last-child {
+    font-size: 8px;
+  }
+  .rail-ticket .form-stack {
+    gap: 11px;
+  }
+  .rail-ticket .field-row.ticket-stations {
+    gap: 23px;
+  }
+  .rail-ticket .ticket-stations label {
+    justify-content: flex-end;
+  }
+  .rail-ticket .ticket-stations input {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+  .ticket-stations:after {
+    font-size: 15px;
+  }
+}
+@container (max-width:375px) {
+  .rail-ticket .field-row.ticket-stations {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .ticket-stations:after {
+    display: none;
+  }
+  .ticket-head {
+    flex-wrap: wrap;
+  }
+  .rail-ticket .break-planner-heading {
+    gap: 6px;
+  }
+}

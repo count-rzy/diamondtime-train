@@ -1,4 +1,5 @@
 export const rail = {
+  'rail.depot': ['Depot', 'Депо'],
   'status.break': ['Station break', 'Остановка на станции'],
   'rail.breaks': ['Planned station breaks', 'Запланированные остановки'],
   'rail.add_break': ['Add break', 'Добавить остановку'],
@@ -63,5 +64,5 @@ export const rail = {
   'rail.region.tunnel': ['Railway tunnel', 'Железнодорожный тоннель'],
   'rail.region.village': ['Rural settlement', 'Сельская станция'],
   'rail.region.industry': ['Industrial outskirts', 'Промышленная окраина'],
-  'rail.region.city': ['Night city', 'Ночной город'],
+  'rail.region.city': ['City', 'Город'],
 }

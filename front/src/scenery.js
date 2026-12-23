@@ -225,7 +225,43 @@ export function makeLayers(scene, image) {
   ]
 }
 
-export function panorama(scene, image) {
+// RGB light on the terrain, scattered light near the skyline, lamp intensity.
+// The source panoramas are evening paintings. Lift shadow detail for daylight
+// while preserving dark ink outlines and the hue of illuminated windows.
+const lighting = {
+  dawn: [[1.2, 1.05, 1.12], [118, 57, 36], 0.88],
+  morning: [[1.68, 1.7, 1.55], [94, 135, 140], 0.36],
+  afternoon: [[1.95, 1.8, 1.48], [127, 163, 155], 0.21],
+  sunset: [[1.65, 1.09, 0.92], [207, 83, 23], 0.91],
+  twilight: [[1, 0.91, 1.17], [61, 32, 84], 1.04],
+  night: [[0.55, 0.63, 0.85], [2, 5, 23], 1.16],
+}
+
+function relight(ctx, scene, phase) {
+  const [gain, sky, lamp] = lighting[phase]
+  const pixels = ctx.getImageData(0, 0, ctx.canvas.width, height)
+  const data = pixels.data
+  const exposure = scene === 'tunnel' ? 0.23 : 1
+  for (let y = 0, i = 0; y < height; y++) {
+    const horizon = Math.max(0, 1 - y / 111)
+    const reflection = scene === 'lake' && y > 97 ? 0.32 : 0
+    for (let x = 0; x < ctx.canvas.width; x++, i += 4) {
+      const r = data[i],
+        g = data[i + 1],
+        b = data[i + 2]
+      const light = Math.min(1, Math.max(0, (r - g - 15) / 50)) * Math.min(1, r / 128)
+      const haze = (horizon + reflection) * Math.min(1, Math.max(0, (b - 23) / 66))
+      for (let c = 0; c < 3; c++) {
+        const value = data[i + c]
+        const lit = value * (1 + (gain[c] - 1) * (1 - value / 255)) + sky[c] * haze
+        data[i + c] = value + exposure * ((lit - value) * (1 - light) + value * (lamp - 1) * light)
+      }
+    }
+  }
+  ctx.putImageData(pixels, 0, 0)
+}
+
+export function panorama(scene, image, phase = 'dawn') {
   const [x, y, w, h, speed] = panoramas[scene]
   const scale = scene === 'valley' ? [1, 1] : [image.naturalWidth / 645, image.naturalHeight / 215]
   const length = Math.round(
@@ -262,6 +298,7 @@ export function panorama(scene, image) {
     let n = 23
     pine(ctx, 30, 184, 196, () => (n = (n * 16807) % 2147483647) / 2147483647)
   }
+  if (scene !== 'valley') relight(ctx, scene, phase)
   // A single source rectangle avoids cracks at fractional offsets. Copy
   // sufficient bleed even for a short panorama spanning several periods.
   const buffer = strip(ctx.canvas.width + width + 1)

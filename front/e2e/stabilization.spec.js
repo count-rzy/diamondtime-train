@@ -86,7 +86,7 @@ test('scenery follows productive progress, holds stops and stays at the depot', 
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
   await expect(page.locator('.rail-scene-enter')).toBeVisible()
   await page.screenshot({ path: path.join(output, 'transition-start.png') })
-  await page.waitForTimeout(220)
+  await page.waitForTimeout(1750)
   await page.screenshot({ path: path.join(output, 'transition-middle.png') })
   await expect(page.locator('.rail-scene-exit')).toHaveCount(0)
   await page.screenshot({ path: path.join(output, 'valley.png') })
@@ -120,10 +120,22 @@ test('scenery follows productive progress, holds stops and stays at the depot', 
     'href',
     '/art/rail-depot.png',
   )
-  await expect(page.locator('.rail-scene-exit')).toHaveCount(0)
+  const platform = page.locator('.depot-platform')
+  await expect(page.locator('.depot-entry')).toBeVisible()
+  const position = () => platform.evaluate((el) => el.getBoundingClientRect().left)
+  const start = await position()
+  await page.waitForTimeout(1900)
+  expect(await position()).toBeLessThan(start)
+  await page.screenshot({ path: path.join(output, 'entry.png') })
+  await expect(page.locator('.rail-scene-exit')).toHaveCount(0, { timeout: 8000 })
+  const stopped = await position()
   await page.waitForTimeout(1100)
+  expect(await position()).toBe(stopped)
   await expect(page.locator('.rail-region-art')).toHaveCount(1)
   await page.screenshot({ path: path.join(output, 'depot.png') })
+  await page.reload()
+  await expect(platform).toBeVisible()
+  await expect(page.locator('.depot-entry')).toHaveCount(0)
   expect(failedAssets).toEqual([])
   expect(errors).toEqual([])
 })
@@ -151,6 +163,11 @@ test('window pixels move across regions, hold on pause and resume on mobile', as
       json: { count: 1, next: null, previous: null, results: [trip] },
     }),
   )
+  // Keep exposure identical across samples so light changes cannot mimic motion.
+  await page.route('**/api/settings/', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({ response, json: { ...(await response.json()), atmosphere: 'morning' } })
+  })
   const refresh = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
   const frame = page.locator('.cabin-art canvas')
   const sample = () =>
@@ -176,6 +193,7 @@ test('window pixels move across regions, hold on pause and resume on mobile', as
     await expect.poll(async () => (await sample()).holes).toBe(0)
   }
   await settled()
+  await expect(frame).toHaveAttribute('data-phase', 'morning')
   const moving = async () => {
     const before = await sample()
     await page.waitForTimeout(650)
@@ -207,6 +225,15 @@ test('window pixels move across regions, hold on pause and resume on mobile', as
   await expect(page.locator('.compartment')).toHaveClass(/in-motion/)
   await moving()
   await page.screenshot({ path: path.join(output, 'mobile-moving.png') })
+  await page.locator('.atlas-object').click()
+  const map = page.locator('.atlas-map canvas')
+  await expect(map).toHaveAttribute('data-region', 'forest')
+  await expect(map).toHaveAttribute('data-phase', await frame.getAttribute('data-phase'))
+  await expect(page.locator('.atlas-panorama canvas')).toBeVisible()
+  await page.locator('.atlas-overlay .object-overlay-toolbar button').click()
+  await page.locator('.table-radio').click()
+  await expect(page.locator('.radio-overlay')).toBeVisible()
+  await page.locator('.radio-overlay .object-overlay-toolbar button').click()
   for (const offset of [1, 2, 3, 5, 6, 7]) {
     trip.route_seed = seedFor(offset)
     await refresh()

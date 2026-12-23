@@ -10,21 +10,27 @@ const panes = [
   '563,103 745,103 750,108 750,258 745,262 563,262 558,258 558,108',
 ]
 
-const fadeMs = 1600
+const fadeMs = 4000
+const arrivalMs = 6400
 
-function useReadyScene(scene, palette) {
+function useReadyScene(scene, palette, reduced) {
   const [visible, setVisible] = useState({ scene })
   const [outgoing, setOutgoing] = useState(null)
-  const stage = scene === 'valley' ? palette.stage : null
-  const next = scene === 'valley' ? palette.nextStage : null
+  const stage = palette.stage
+  const next = palette.nextStage
   useEffect(() => {
-    const files = stage ? [`valley-${stage}.png`, `valley-${next}.png`] : [sceneFile(scene)]
+    if (visible.scene === scene && visible.images && scene !== 'valley') return
+    const files =
+      scene === 'valley' ? [`valley-${stage}.png`, `valley-${next}.png`] : [sceneFile(scene)]
     let pending = files.length
     const images = files.map((file) => {
       const image = new Image()
       image.onload = () => {
         if (--pending) return
-        if (visible.scene !== scene) setOutgoing(visible)
+        if (visible.scene !== scene) {
+          const instant = reduced || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+          setOutgoing(instant ? null : visible)
+        }
         setVisible({ scene, images, stage })
       }
       image.src = ART + file
@@ -34,12 +40,15 @@ function useReadyScene(scene, palette) {
       images.forEach((image) => {
         image.onload = null
       })
-  }, [scene, stage, next])
+  }, [scene, stage, next, reduced])
   useEffect(() => {
     if (!outgoing) return
-    const timer = setTimeout(() => setOutgoing(null), fadeMs)
+    const timer = setTimeout(
+      () => setOutgoing(null),
+      visible.scene === 'depot' ? arrivalMs : fadeMs,
+    )
     return () => clearTimeout(timer)
-  }, [outgoing])
+  }, [outgoing, visible.scene])
   return { visible, outgoing }
 }
 
@@ -90,14 +99,26 @@ function MovingView({ view, palette, clock }) {
   useLayoutEffect(() => {
     if (!view.images?.[0].naturalWidth) return
     const ctx = canvas.current.getContext('2d')
-    const [base, next] = view.images.map((image) => panorama(view.scene, image))
+    // Only two neighboring light phases live in memory. At the boundary
+    // promote the already rendered second phase and prepare one new strip.
+    const isValley = view.scene === 'valley'
+    let phase = isValley ? view.stage : tone.current.stage
+    let base = panorama(view.scene, view.images[0], phase)
+    let nextPhase = tone.current.nextStage
+    let next = panorama(view.scene, view.images[1] || view.images[0], tone.current.nextStage)
     const layers = makeLayers(view.scene, view.images[0])
     const state = clock.current
     function draw(travel) {
       const { stars, stage, stageMix } = tone.current
+      if (!isValley && phase !== stage) {
+        phase = stage
+        base = nextPhase === stage ? next : panorama(view.scene, view.images[0], stage)
+        nextPhase = tone.current.nextStage
+        next = panorama(view.scene, view.images[0], nextPhase)
+      }
       paint(ctx, base, travel)
-      if (next && (stageMix || view.stage !== stage)) {
-        ctx.globalAlpha = view.stage === stage ? stageMix : 1
+      if (stageMix || phase !== stage) {
+        ctx.globalAlpha = phase === stage ? stageMix : 1
         paint(ctx, next, travel)
         ctx.globalAlpha = 1
       }
@@ -119,6 +140,8 @@ function MovingView({ view, palette, clock }) {
     <foreignObject x="0" y="100" width="836" height="164">
       <canvas
         ref={canvas}
+        data-scene={view.scene}
+        data-phase={palette.stage}
         width="836"
         height="164"
         className={view.scene === 'tunnel' ? 'tunnel-passing-lights' : 'window-landscape'}
@@ -127,14 +150,63 @@ function MovingView({ view, palette, clock }) {
   )
 }
 
+function Depot() {
+  // Use the actual depot painting for both the platform and the nearer
+  // masonry. The left edge of the hall travels in with its first column.
+  return (
+    <g className="depot">
+      <g className="depot-platform">
+        <image
+          id="depot-painting"
+          className="rail-region-art"
+          href={ART + sceneFile('depot')}
+          y="60"
+          width="836"
+          height="279"
+          preserveAspectRatio="none"
+        />
+        <svg
+          x="-7"
+          y="98"
+          width="42"
+          height="169"
+          viewBox="194 92 38 178"
+          preserveAspectRatio="none"
+          overflow="hidden"
+        >
+          <use href="#depot-painting" />
+        </svg>
+      </g>
+      <g className="depot-pillars">
+        {[0, 420].map((x) => (
+          <svg
+            key={x}
+            x={x}
+            y="98"
+            width="62"
+            height="169"
+            viewBox="194 103 38 140"
+            preserveAspectRatio="none"
+            overflow="hidden"
+          >
+            <use href="#depot-painting" />
+            <rect x="194" y="103" width="38" height="140" fill="#0c101d" opacity=".38" />
+          </svg>
+        ))}
+      </g>
+    </g>
+  )
+}
+
 function Backdrop({ view, palette, clock }) {
   const { scene } = view
+  if (scene === 'depot') return <Depot />
   return (
     <>
-      <g opacity={view.images && scene !== 'depot' ? 0 : 1}>
+      <g opacity={view.images ? 0 : 1}>
         <Still scene={scene} palette={palette} />
       </g>
-      {scene !== 'depot' && <MovingView view={view} palette={palette} clock={clock} />}
+      <MovingView view={view} palette={palette} clock={clock} />
       {(scene === 'valley' || scene === 'forest') && (
         <image href={`${ART}valley-fog.png`} className="pixel-fog" width="836" height="470" />
       )}
@@ -203,7 +275,7 @@ export default function PixelWorld({
   motionRate = 0,
   reduced = false,
 }) {
-  const { visible, outgoing } = useReadyScene(scene, palette)
+  const { visible, outgoing } = useReadyScene(scene, palette, reduced)
   const clock = useTravel(motionRate, reduced)
   const rain = weather ? Math.max(0, Math.min(0.75, (progress - 28) / 12, (53 - progress) / 12)) : 0
 
@@ -237,8 +309,10 @@ export default function PixelWorld({
         )}
         <g
           key={visible.scene}
-          className={outgoing ? 'rail-scene-enter' : ''}
-          style={{ animationDuration: fadeMs + 'ms' }}
+          className={
+            outgoing ? (visible.scene === 'depot' ? 'depot-entry' : 'rail-scene-enter') : ''
+          }
+          style={{ animationDuration: fadeMs + 'ms', '--arrival-duration': arrivalMs + 'ms' }}
         >
           <Backdrop view={visible} palette={palette} clock={clock} />
         </g>

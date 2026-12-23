@@ -12,7 +12,7 @@ import {
   Settings2,
   Ticket,
 } from 'lucide-react'
-import { atmosphere, formatTime, journeyStage } from './journey'
+import { regionAtmosphere, formatTime, journeyStage } from './journey'
 import PixelWorld from './PixelWorld'
 
 export default function Compartment({
@@ -37,13 +37,7 @@ export default function Compartment({
   onExitImmersive,
 }) {
   useLanguage()
-  const fixed = { dawn: 0, morning: 20, afternoon: 40, sunset: 60, twilight: 80, night: 99 }[
-    settings.atmosphere
-  ]
-  const palette = atmosphere(
-    fixed ?? progress,
-    fixed === undefined ? journey?.duration_minutes || 60 : 60,
-  )
+  const palette = regionAtmosphere(world, settings.atmosphere, progress)
   const arrived = journey?.status === 'completed'
   const moving = (preview || journey?.status === 'active') && !arrived && !settings.reduced_motion
   const approach = preview ? 1 : Math.min(1, (world?.secondsToStop ?? remaining) / 16)
@@ -59,6 +53,7 @@ export default function Compartment({
       aria-label={t('ui.train_compartment')}
     >
       <PixelWorld
+        key={journey?.id}
         palette={palette}
         progress={progress}
         particles={settings.ambient_particles !== false}

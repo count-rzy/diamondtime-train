@@ -9,18 +9,7 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom'
-import {
-  BarChart3,
-  BookOpen,
-  History,
-  Home,
-  Menu,
-  MapPinned,
-  Plus,
-  Settings,
-  TrainFront,
-  X,
-} from 'lucide-react'
+import { Menu, TrainFront, X } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { AuthPage, AuthProvider, Protected, useAuth } from './Auth'
 import { CreateJourney, HistoryPage } from './JourneyPages'
@@ -32,14 +21,26 @@ import { CompartmentOverlayContext } from './CompartmentOverlays'
 import Scene from './Scene'
 import { TrainAudioProvider, TrainSoundStatus } from './TrainAudio'
 
+// Small enamel pictograms on the carriage directory, on a 16px grid.
+const signs = {
+  cabin:
+    'M3 1h10v1h1v10h-2v1h2v2h-3v-2H5v2H2v-2h2v-1H2V2h1zM4 4v4h3V4zm5 0v4h3V4zm-5 6v1h2v-1zm6 0v1h2v-1z',
+  ticket: 'M1 3h14v4h-2v2h2v4H1V9h2V7H1zm8 1v2h1V4zm0 3v2h1V7zm0 3v2h1v-2z',
+  book: 'M3 1h11v14H3v-2H1v-2h2V9H1V7h2V5H1V3h2zm3 2v10h1V3zm3 2v2h3V5z',
+  map: 'M1 3h2V2h3v1h4V2h3V1h2v12h-2v1h-3v1H6v-1H3v1H1zm4 1v8h1V4zm5 1v8h1V5z',
+  stats: 'M1 9h3v5H1zm5-4h3v9H6zm5-4h3v13h-3z',
+  clock: 'M5 1h6v1h2v2h2v8h-2v2h-2v1H5v-1H3v-2H1V4h2V2h2zm2 2v6h5V7H9V3z',
+  settings: 'M1 3h3V1h3v2h8v2H7v2H4V5H1zm0 7h8V8h3v2h3v2h-3v2H9v-2H1z',
+}
+
 const links = () => [
-  { to: '/dashboard', icon: Home, text: t('ui.overview') },
-  { to: '/journeys/new', icon: Plus, text: t('ui.new_journey') },
-  { to: '/diary', icon: BookOpen, text: t('ui.travel_diary') },
-  { to: '/atlas', icon: MapPinned, text: t('rail.atlas') },
-  { to: '/statistics', icon: BarChart3, text: t('ui.statistics') },
-  { to: '/history', icon: History, text: t('ui.journey_history') },
-  { to: '/settings', icon: Settings, text: t('ui.settings') },
+  { to: '/dashboard', icon: signs.cabin, text: t('ui.overview') },
+  { to: '/journeys/new', icon: signs.ticket, text: t('ui.new_journey') },
+  { to: '/diary', icon: signs.book, text: t('ui.travel_diary') },
+  { to: '/atlas', icon: signs.map, text: t('rail.atlas') },
+  { to: '/statistics', icon: signs.stats, text: t('ui.statistics') },
+  { to: '/history', icon: signs.clock, text: t('ui.journey_history') },
+  { to: '/settings', icon: signs.settings, text: t('ui.settings') },
 ]
 
 function Shell() {
@@ -71,7 +72,7 @@ function Shell() {
           <div className="sidebar-scroll" tabIndex={0}>
             <div className="sidebar-caption">{t('ui.the_journey')}</div>
             <nav aria-label={t('ui.main_navigation')}>
-              {links().map(({ to, icon: Icon, text }) => (
+              {links().map(({ to, icon, text }) => (
                 <NavLink
                   key={to}
                   to={to}
@@ -85,7 +86,15 @@ function Shell() {
                   }}
                   className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
                 >
-                  <Icon size={18} strokeWidth={1.8} />
+                  <svg
+                    aria-hidden="true"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 16 16"
+                    shapeRendering="crispEdges"
+                  >
+                    <path fill="currentColor" fillRule="evenodd" d={icon} />
+                  </svg>
                   {text}
                 </NavLink>
               ))}

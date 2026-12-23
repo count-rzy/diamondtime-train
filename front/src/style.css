@@ -3731,29 +3731,6 @@ button.notebook-object {
 }
 
 /* The new departure uses the same scrollable frame as the Atlas. */
-.journey-overlay {
-  width: min(860px, 100%);
-}
-.journey-overlay .object-overlay-scroll {
-  padding: clamp(12px, 2vw, 26px);
-}
-.journey-overlay .page-heading {
-  margin-bottom: 14px;
-}
-.journey-overlay .create-embedded {
-  display: block;
-}
-.journey-overlay .create-form {
-  width: 100%;
-  padding: clamp(16px, 3vw, 30px);
-}
-.journey-overlay .field-row {
-  min-width: 0;
-}
-.journey-overlay .field-row > label {
-  min-width: 0;
-}
-
 /* A paper ticket sits squarely in the table's right-hand object stack. */
 .cabin-objects-right .ticket-object {
   width: clamp(150px, 15vw, 192px);
@@ -3817,16 +3794,70 @@ button.notebook-object {
   pointer-events: auto;
 }
 
-/* Leave the old panorama opaque beneath the incoming one. */
-.rail-scene-enter {
-  animation: rail-scene-in ease-in-out both;
+/* The hall and columns brake together, with more travel on the near plane. */
+.depot-pillars {
+  transform: translateX(-550px);
 }
-@keyframes rail-scene-in {
+.depot-entry .depot-platform {
+  animation: pull-into-depot var(--arrival-duration) cubic-bezier(0.24, 0.54, 0.52, 1) both;
+}
+.depot-entry .depot-pillars {
+  animation: depot-columns var(--arrival-duration) cubic-bezier(0.24, 0.54, 0.52, 1) both;
+}
+@keyframes pull-into-depot {
+  from {
+    transform: translateX(790px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes depot-columns {
+  from {
+    transform: translateX(850px);
+  }
+  to {
+    transform: translateX(-550px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .compartment.at-station:not(.reduced):has(.depot-entry) .window-arrival {
+    visibility: hidden;
+  }
+  .compartment.at-station:not(.reduced):has(.depot):not(:has(.depot-entry)) .window-arrival {
+    animation: arrival-card 0.55s ease-out both;
+  }
+}
+@keyframes arrival-card {
   from {
     opacity: 0;
   }
   to {
     opacity: 1;
+  }
+}
+
+/* Leave the old panorama opaque beneath the incoming one. */
+.rail-scene-enter {
+  mask-image: linear-gradient(90deg, transparent 35%, black 65%);
+  mask-size: 300% 100%;
+  mask-repeat: no-repeat;
+  animation: rail-scene-in linear both;
+}
+@keyframes rail-scene-in {
+  from {
+    mask-position: 0% 0;
+  }
+  to {
+    mask-position: 100% 0;
+  }
+}
+.reduced .rail-scene-enter {
+  mask-image: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-scene-enter {
+    mask-image: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3845,9 +3876,6 @@ button.notebook-object {
     left: auto;
     bottom: auto;
     margin: 0 auto 24px;
-  }
-  .journey-overlay .field-row {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (min-width: 801px) and (max-width: 1400px) {
@@ -4039,4 +4067,125 @@ button.notebook-object {
   .window-arrival strong {
     font-size: 18px;
   }
+}
+
+.atlas-panorama {
+  position: relative;
+  height: clamp(86px, 13vh, 146px);
+  border: 3px solid #b58d65;
+  overflow: hidden;
+  margin-bottom: 15px;
+}
+.atlas-panorama img,
+.atlas-panorama canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  image-rendering: pixelated;
+}
+.atlas-panorama strong {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  color: #ffe2ae;
+  background: #101825eb;
+  padding: 10px;
+  font:
+    9px/1.75 'Press Start 2P',
+    monospace;
+}
+
+/* Timber edge, enamel signs and a brass rail connecting the directory. */
+.app-shell .sidebar {
+  background:
+    linear-gradient(90deg, #142326ee, #1d3031ef 90%, #112326ef), url('/art/panel-texture.png');
+  border-right: 6px solid #734831;
+  box-shadow:
+    inset -2px 0 #c59561,
+    inset -6px 0 #2e201e,
+    6px 0 #17161f66;
+}
+.app-shell .sidebar .brand {
+  color: #f6d095;
+  text-shadow: 2px 2px #120f19;
+}
+.app-shell .sidebar-caption {
+  color: #e9bf83;
+}
+.app-shell .sidebar nav {
+  position: relative;
+  gap: 3px;
+}
+.app-shell .sidebar nav:before {
+  content: '';
+  position: absolute;
+  left: 23px;
+  top: 23px;
+  bottom: 23px;
+  width: 2px;
+  background: #87603e;
+}
+.app-shell .sidebar .nav-link {
+  font:
+    600 14px/1.45 'Noto Sans',
+    sans-serif;
+  margin: 0;
+  padding: 12px 9px;
+  min-height: 50px;
+  color: #f1dfbb;
+  position: relative;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 0;
+  gap: 11px;
+}
+.app-shell .sidebar .nav-link svg {
+  color: #d6a562;
+  flex: none;
+  background: #192a2c;
+  box-shadow: 0 0 0 4px #192a2c;
+  margin-inline: 2px;
+}
+.app-shell .sidebar .nav-link:hover {
+  color: #fff4dd;
+  background: #d7924c1c;
+}
+.app-shell .sidebar .nav-link.active {
+  background: #eed4a1 url('/art/paper-texture.png');
+  color: #2d2423;
+  border-color: #815434;
+  box-shadow:
+    inset 0 0 0 2px #fce0ad,
+    3px 3px #10191f;
+}
+.app-shell .sidebar .nav-link.active svg {
+  color: #813a26;
+  background: transparent;
+  box-shadow: none;
+}
+.app-shell .sidebar .rail-note {
+  background:
+    linear-gradient(90deg, #121827eb, #151b2bd4),
+    url('/art/rail-forest.png') center/cover;
+  border: 2px solid #976b46;
+  color: #efdcab;
+}
+.object-overlay-dialog.atlas-overlay {
+  border-color: #956745;
+  background: #14282b url('/art/panel-texture.png');
+}
+.atlas-overlay .object-overlay-toolbar {
+  background: #183b3c;
+  border-bottom: 3px double #e6b976;
+}
+.atlas-embedded .atlas-status {
+  margin-bottom: 14px;
+  padding: 9px 12px;
+}
+.atlas-embedded .atlas-panorama {
+  height: 86px;
+}
+.atlas-embedded .atlas-map-title {
+  display: none;
 }

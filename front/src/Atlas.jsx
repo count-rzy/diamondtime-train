@@ -3,10 +3,17 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ChevronLeft, ChevronRight, TrainFront } from 'lucide-react'
 import { api } from './api'
 import { formatNumber, t, useLanguage } from './i18n'
-import { deriveWorld, pointOnTrack } from './world'
+import { deriveWorld, pointOnTrack, sceneFile } from './world'
+import { regionAtmosphere } from './journey'
+import { panorama, paint } from './scenery'
 import { atlasTrack, drawAtlasMap } from './atlas-map'
 
-export default function Atlas({ embedded = false, journeySnapshot, worldSnapshot }) {
+export default function Atlas({
+  embedded = false,
+  journeySnapshot,
+  worldSnapshot,
+  settingsSnapshot,
+}) {
   useLanguage()
   const [params] = useSearchParams()
   const journeyId = params.get('journey')
@@ -62,15 +69,26 @@ export default function Atlas({ embedded = false, journeySnapshot, worldSnapshot
     () => deriveWorld(journey, (now - fetchedAt) / 1000, settings.atmospheric_events !== false),
     [journey, now, fetchedAt, settings.atmospheric_events],
   )
-  if (embedded) return <AtlasView journey={journeySnapshot} world={worldSnapshot} embedded />
-  return <AtlasView journey={journey} world={world} error={error} />
+  if (embedded)
+    return (
+      <AtlasView
+        journey={journeySnapshot}
+        world={worldSnapshot}
+        atmosphere={settingsSnapshot?.atmosphere}
+        embedded
+      />
+    )
+  return (
+    <AtlasView journey={journey} world={world} atmosphere={settings.atmosphere} error={error} />
+  )
 }
 
-function AtlasView({ journey, world, error = '', embedded = false }) {
+function AtlasView({ journey, world, atmosphere, error = '', embedded = false }) {
   useLanguage()
   const [selectedIndex, setSelectedIndex] = useState(null)
   const [selectedPoint, setSelectedPoint] = useState(null)
   const canvas = useRef(null)
+  const palette = useMemo(() => regionAtmosphere(world, atmosphere), [world, atmosphere])
   const currentIndex = world?.region?.index || 0
   const index = Math.max(0, Math.min(selectedIndex ?? currentIndex, (world?.route.length || 1) - 1))
   const region = world?.route[index]
@@ -85,18 +103,28 @@ function AtlasView({ journey, world, error = '', embedded = false }) {
     }) || []
 
   useEffect(() => {
-    if (region) drawAtlasMap(canvas.current, region, journey.route_seed || journey.id, fraction)
-  }, [region, journey, fraction])
+    if (region)
+      drawAtlasMap(canvas.current, region, journey.route_seed || journey.id, fraction, palette)
+  }, [region, journey, fraction, palette])
 
   useEffect(() => setSelectedPoint(null), [index])
 
+  const depot = world?.arriving && index === currentIndex
+  const previous = world?.route[index - 1]
+  const following = world?.route[index + 1]
+  const startName = previous ? '← ' + t('rail.region.' + previous.id) : t('rail.departure_station')
+  const endName = following
+    ? t('rail.region.' + following.id) + ' →'
+    : t('rail.destination_station')
   const pointLabel =
     selectedPoint === 'train'
       ? `${t('rail.current_location')}: ${formatNumber(Math.round(world?.distanceMeters || 0))} ${t('rail.meters')}`
       : selectedPoint === 'start'
-        ? t('rail.departure_station')
+        ? startName
         : selectedPoint === 'end'
-          ? `${t('rail.destination_station')}: ${journey?.destination_station || t('rail.region.' + region?.id)}`
+          ? following
+            ? endName
+            : `${t('rail.destination_station')}: ${journey?.destination_station || t('rail.region.' + region?.id)}`
           : restStops.find((stop) => String(stop.id) === selectedPoint)
             ? t('rail.station_break')
             : ''
@@ -137,6 +165,16 @@ function AtlasView({ journey, world, error = '', embedded = false }) {
         </div>
       ) : (
         <>
+          <div className="atlas-panorama" style={{ backgroundColor: palette.skyTop }}>
+            {depot ? (
+              <img alt="" src="/art/rail-depot.png" />
+            ) : (
+              <AtlasLandscape scene={region.scene} palette={palette} />
+            )}
+            <strong>
+              {depot ? t('rail.depot') : t('rail.region.' + region.id)} · {palette.name}
+            </strong>
+          </div>
           <div className="atlas-status">
             <strong>{journey.title}</strong>
             <span>
@@ -156,7 +194,12 @@ function AtlasView({ journey, world, error = '', embedded = false }) {
             aria-label={t('rail.map_keyboard')}
           >
             <div className="atlas-map" role="group" aria-label={t('rail.region.' + region.id)}>
-              <canvas ref={canvas} aria-hidden="true" />
+              <canvas
+                data-region={region.id}
+                data-phase={palette.stage}
+                ref={canvas}
+                aria-hidden="true"
+              />
               <div className="atlas-map-title">
                 {t('rail.region.' + region.id)} · {String(index + 1).padStart(2, '0')}
               </div>
@@ -164,19 +207,19 @@ function AtlasView({ journey, world, error = '', embedded = false }) {
                 className="atlas-marker station start"
                 style={{ left: '4%', top: '34%' }}
                 onClick={() => setSelectedPoint('start')}
-                aria-label={t('rail.departure_station')}
-                title={t('rail.departure_station')}
+                aria-label={startName}
+                title={startName}
               >
-                ◆
+                {previous ? '←' : '◆'}
               </button>
               <button
                 className="atlas-marker station end"
                 style={{ left: '94%', top: '34%' }}
                 onClick={() => setSelectedPoint('end')}
-                aria-label={t('rail.destination_station')}
-                title={t('rail.destination_station')}
+                aria-label={endName}
+                title={endName}
               >
-                ◆
+                {following ? '→' : '◆'}
               </button>
               {restStops.map((stop) => {
                 const [x, y] = pointOnTrack(
@@ -267,4 +310,49 @@ function AtlasView({ journey, world, error = '', embedded = false }) {
       )}
     </div>
   )
+}
+
+// The strip is a still from the same two light phases as the carriage.
+// Only the blend changes on clock ticks, never the decoded textures.
+function AtlasLandscape({ scene, palette }) {
+  const ref = useRef(null)
+  const [tiles, setTiles] = useState(null)
+  const { stage, nextStage, stageMix } = palette
+  useEffect(() => {
+    let active = true
+    const cache = new Map()
+    const phases = [stage, nextStage]
+    const requests = phases.map((phase) => {
+      const file = scene === 'valley' ? `valley-${phase}.png` : sceneFile(scene)
+      if (!cache.has(file)) {
+        const image = new Image()
+        image.src = '/art/' + file
+        cache.set(
+          file,
+          image.decode().then(() => image),
+        )
+      }
+      return cache.get(file)
+    })
+    Promise.all(requests)
+      .then((images) => {
+        if (active)
+          setTiles({ stage, planes: images.map((image, i) => panorama(scene, image, phases[i])) })
+      })
+      .catch(() => {
+        /* Keep the last painted landscape during an unavailable phase. */
+      })
+    return () => {
+      active = false
+    }
+  }, [scene, stage, nextStage])
+  useEffect(() => {
+    if (!tiles) return
+    const ctx = ref.current.getContext('2d')
+    paint(ctx, tiles.planes[0], 0)
+    ctx.globalAlpha = tiles.stage === stage ? stageMix : 1
+    paint(ctx, tiles.planes[1], 0)
+    ctx.globalAlpha = 1
+  }, [tiles, stage, stageMix])
+  return <canvas ref={ref} width="836" height="164" aria-hidden="true" />
 }
