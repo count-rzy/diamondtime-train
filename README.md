@@ -21,9 +21,9 @@
 
 </div>
 
- > **Stable Windows release v1.5.0.** Back up your data before major updates. In-app backup restoration is not yet supported.
+> **Stable Windows release v1.5.0.** Back up your data before major updates. In-app backup restoration is not yet supported.
 
- > **Release packaging:** the verified Windows build must be attached to the `v1.5.0` GitHub Release before the download link is live.
+> **Release packaging:** the verified Windows build must be attached to the `v1.5.0` GitHub Release before the download link is live.
 
 ## The journey
 
