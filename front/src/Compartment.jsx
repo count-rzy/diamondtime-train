@@ -46,7 +46,8 @@ export default function Compartment({
   )
   const arrived = journey?.status === 'completed'
   const moving = (preview || journey?.status === 'active') && !arrived && !settings.reduced_motion
-  const slowing = progress >= 92 && moving
+  const approach = preview ? 1 : Math.min(1, (world?.secondsToStop ?? remaining) / 16)
+  const speed = moving ? approach * (settings.animation_intensity === 'gentle' ? 0.45 : 1) : 0
   const scene = arrived ? 'depot' : world?.region?.scene || 'valley'
   const elapsed =
     journey?.status === 'completed'
@@ -54,7 +55,7 @@ export default function Compartment({
       : Math.max(0, (journey?.duration_minutes || 0) * 60 - remaining)
   return (
     <section
-      className={`compartment ${settings.crisp_pixels === false ? 'smooth-pixels' : ''} ${moving ? 'in-motion' : ''} ${slowing ? 'slowing' : ''} ${arrived ? 'at-station' : ''} ${settings.reduced_motion ? 'reduced' : ''} ${settings.animation_intensity === 'gentle' ? 'motion-gentle' : ''}`}
+      className={`compartment ${settings.crisp_pixels === false ? 'smooth-pixels' : ''} ${moving ? 'in-motion' : ''} ${arrived ? 'at-station' : ''} ${settings.reduced_motion ? 'reduced' : ''} ${settings.animation_intensity === 'gentle' ? 'motion-gentle' : ''}`}
       aria-label={t('ui.train_compartment')}
     >
       <PixelWorld
@@ -64,7 +65,8 @@ export default function Compartment({
         weather={settings.weather_effects !== false}
         scene={scene}
         event={world?.event}
-        motionRate={slowing ? Math.max(0.15, (100 - progress) / 8) : 1}
+        motionRate={speed}
+        reduced={settings.reduced_motion}
       />
       <div className="cabin-vignette" />
       <div className="cabin-heading">

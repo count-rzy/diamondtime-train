@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useEffect, useRef, useState } from 'react'
+import { makeLayers, panorama, paint } from './scenery'
+import { sceneFile } from './world'
 
 const ART = '/art/'
-const sceneFile = (scene) => (scene === 'tunnel' ? 'rail-tunnel-v3.png' : `rail-${scene}.png`)
 
 const panes = [
   '89,103 269,103 273,108 273,258 269,262 89,262 85,258 85,108',
@@ -9,54 +10,148 @@ const panes = [
   '563,103 745,103 750,108 750,258 745,262 563,262 558,258 558,108',
 ]
 
-export function useReadyScene(scene, palette) {
-  const [visible, setVisible] = useState(scene)
+const fadeMs = 1600
+
+function useReadyScene(scene, palette) {
+  const [visible, setVisible] = useState({ scene })
   const [outgoing, setOutgoing] = useState(null)
-  const current = useRef(scene)
+  const stage = scene === 'valley' ? palette.stage : null
+  const next = scene === 'valley' ? palette.nextStage : null
   useEffect(() => {
-    if (scene === current.current) return
-    let cancelled = false
-    const files =
-      scene === 'valley'
-        ? [...new Set([palette.stage, palette.nextStage].map((stage) => `valley-${stage}.png`))]
-        : [sceneFile(scene)]
+    const files = stage ? [`valley-${stage}.png`, `valley-${next}.png`] : [sceneFile(scene)]
     let pending = files.length
     const images = files.map((file) => {
       const image = new Image()
-      let loaded = false
       image.onload = () => {
-        if (cancelled || loaded) return
-        loaded = true
-        pending -= 1
-        if (pending || current.current === scene) return
-        setOutgoing(current.current)
-        current.current = scene
-        setVisible(scene)
+        if (--pending) return
+        if (visible.scene !== scene) setOutgoing(visible)
+        setVisible({ scene, images, stage })
       }
-      image.onerror = () => {
-        // Keep the last complete frame if an incoming asset is unavailable.
-      }
-      image.src = `${ART}${file}`
-      if (image.complete && image.naturalWidth) image.onload()
+      image.src = ART + file
       return image
     })
-    return () => {
-      cancelled = true
+    return () =>
       images.forEach((image) => {
         image.onload = null
-        image.onerror = null
       })
-    }
-  }, [scene, palette.stage, palette.nextStage])
+  }, [scene, stage, next])
   useEffect(() => {
     if (!outgoing) return
-    const timeout = setTimeout(() => setOutgoing(null), 500)
-    return () => clearTimeout(timeout)
-  }, [outgoing, visible])
+    const timer = setTimeout(() => setOutgoing(null), fadeMs)
+    return () => clearTimeout(timer)
+  }, [outgoing])
   return { visible, outgoing }
 }
 
-function Backdrop({ scene, palette }) {
+// All planes share one integrated distance. Pausing never rewinds a tile,
+// and time spent in a background tab doesn't turn into a jump.
+function useTravel(rate, reduced) {
+  const clock = useRef({ travel: 0, speed: 0, draw: new Set() })
+  useLayoutEffect(() => {
+    const state = clock.current
+    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    let frame, last
+    function tick(now) {
+      const dt = last === undefined ? 0 : Math.min(0.05, (now - last) / 1000)
+      last = now
+      const delta = rate - state.speed
+      const change = dt * (delta > 0 ? 0.46 : 1.35)
+      state.speed += Math.max(-change, Math.min(change, delta))
+      state.travel += dt * state.speed
+      state.draw.forEach((draw) => draw(state.travel))
+      if (rate || state.speed) frame = requestAnimationFrame(tick)
+    }
+    function start() {
+      cancelAnimationFrame(frame)
+      last = undefined
+      if (reduced || media?.matches) state.speed = 0
+      else if (!document.hidden && (rate || state.speed)) frame = requestAnimationFrame(tick)
+    }
+    start()
+    media?.addEventListener('change', start)
+    document.addEventListener('visibilitychange', start)
+    return () => {
+      cancelAnimationFrame(frame)
+      media?.removeEventListener('change', start)
+      document.removeEventListener('visibilitychange', start)
+    }
+  }, [rate, reduced])
+  return clock
+}
+
+function MovingView({ view, palette, clock }) {
+  const canvas = useRef(null)
+  const tone = useRef(palette)
+  const redraw = useRef(null)
+  useLayoutEffect(() => {
+    tone.current = palette
+    if (!clock.current.speed) redraw.current?.(clock.current.travel)
+  }, [palette, clock])
+  useLayoutEffect(() => {
+    if (!view.images?.[0].naturalWidth) return
+    const ctx = canvas.current.getContext('2d')
+    const [base, next] = view.images.map((image) => panorama(view.scene, image))
+    const layers = makeLayers(view.scene, view.images[0])
+    const state = clock.current
+    function draw(travel) {
+      const { stars, stage, stageMix } = tone.current
+      paint(ctx, base, travel)
+      if (next && (stageMix || view.stage !== stage)) {
+        ctx.globalAlpha = view.stage === stage ? stageMix : 1
+        paint(ctx, next, travel)
+        ctx.globalAlpha = 1
+      }
+      for (const layer of layers) paint(ctx, layer, travel)
+      if (stars > 0.3) {
+        ctx.fillStyle = `rgba(6,12,35,${(stars - 0.3) * 0.28})`
+        ctx.fillRect(0, 0, 836, 164)
+      }
+    }
+    draw(state.travel)
+    redraw.current = draw
+    state.draw.add(draw)
+    return () => {
+      state.draw.delete(draw)
+      redraw.current = null
+    }
+  }, [view, clock])
+  return (
+    <foreignObject x="0" y="100" width="836" height="164">
+      <canvas
+        ref={canvas}
+        width="836"
+        height="164"
+        className={view.scene === 'tunnel' ? 'tunnel-passing-lights' : 'window-landscape'}
+      />
+    </foreignObject>
+  )
+}
+
+function Backdrop({ view, palette, clock }) {
+  const { scene } = view
+  return (
+    <>
+      <g opacity={view.images && scene !== 'depot' ? 0 : 1}>
+        <Still scene={scene} palette={palette} />
+      </g>
+      {scene !== 'depot' && <MovingView view={view} palette={palette} clock={clock} />}
+      {(scene === 'valley' || scene === 'forest') && (
+        <image href={`${ART}valley-fog.png`} className="pixel-fog" width="836" height="470" />
+      )}
+      {(scene === 'valley' || scene === 'forest') && (
+        <image
+          href={`${ART}distant-birds.png`}
+          className="pixel-distant-birds"
+          width="836"
+          height="470"
+          opacity={Math.max(0, 1 - palette.stars) * 0.75}
+        />
+      )}
+    </>
+  )
+}
+
+function Still({ scene, palette }) {
   return scene === 'valley' ? (
     <g className="pixel-valley-drift">
       <image
@@ -105,20 +200,15 @@ export default function PixelWorld({
   weather = true,
   scene = 'valley',
   event = null,
-  motionRate = 1,
+  motionRate = 0,
+  reduced = false,
 }) {
-  const svgRef = useRef(null)
   const { visible, outgoing } = useReadyScene(scene, palette)
-  useEffect(() => {
-    svgRef.current?.querySelectorAll('.pixel-scroll, .tunnel-passing-lights').forEach((layer) => {
-      layer.getAnimations?.().forEach((animation) => animation.updatePlaybackRate(motionRate))
-    })
-  }, [motionRate, visible])
+  const clock = useTravel(motionRate, reduced)
   const rain = weather ? Math.max(0, Math.min(0.75, (progress - 28) / 12, (53 - progress) / 12)) : 0
 
   return (
     <svg
-      ref={svgRef}
       className="cabin-art pixel-art"
       viewBox="0 0 836 470"
       preserveAspectRatio="xMidYMid slice"
@@ -141,32 +231,21 @@ export default function PixelWorld({
       <g clipPath="url(#pixel-panes)">
         <rect width="836" height="470" fill={palette.skyTop} />
         {outgoing && (
-          <g className="rail-scene-exit">
-            <Backdrop scene={outgoing} palette={palette} />
+          <g key={outgoing.scene} className="rail-scene-exit">
+            <Backdrop view={outgoing} palette={palette} clock={clock} />
           </g>
         )}
-        <g className={outgoing ? 'rail-scene-enter' : ''}>
-          <Backdrop scene={visible} palette={palette} />
+        <g
+          key={visible.scene}
+          className={outgoing ? 'rail-scene-enter' : ''}
+          style={{ animationDuration: fadeMs + 'ms' }}
+        >
+          <Backdrop view={visible} palette={palette} clock={clock} />
         </g>
-        {visible === 'tunnel' && (
-          <g className="tunnel-passing-lights">
-            {[0, 1, 2, 3, 4].map((index) => (
-              <rect
-                key={index}
-                x={index * 190}
-                y="105"
-                width="6"
-                height="152"
-                fill="#e7a35a"
-                opacity=".3"
-              />
-            ))}
-          </g>
-        )}
         {event && (
           <g className="rail-world-event" aria-hidden="true">
             {['freight', 'passenger'].includes(event) ? (
-              <g transform="translate(180 262)">
+              <g transform="translate(180 234)">
                 <rect width="150" height="19" fill="#1b2734" stroke="#65717a" strokeWidth="2" />
                 <rect x="15" y="3" width="22" height="8" fill="#e6b77b" />
                 <rect x="50" y="3" width="22" height="8" fill="#e6b77b" />
@@ -187,36 +266,6 @@ export default function PixelWorld({
                 <rect x="-12" y="71" width="31" height="4" fill="#4c5360" />
               </g>
             )}
-          </g>
-        )}
-        {(visible === 'valley' || visible === 'forest') && (
-          <image href={`${ART}valley-fog.png`} className="pixel-fog" width="836" height="470" />
-        )}
-        {(visible === 'valley' || visible === 'forest') && (
-          <image
-            href={`${ART}distant-birds.png`}
-            className="pixel-distant-birds"
-            width="836"
-            height="470"
-            opacity={Math.max(0, 1 - palette.stars) * 0.75}
-          />
-        )}
-        {(visible === 'valley' || visible === 'forest') && (
-          <>
-            <g className="pixel-scroll pixel-scroll-mid">
-              <image href={`${ART}mid-pines.png`} width="836" height="470" />
-              <image href={`${ART}mid-pines.png`} x="836" width="836" height="470" />
-            </g>
-            <g className="pixel-scroll pixel-scroll-near">
-              <image href={`${ART}near-pines.png`} width="836" height="470" />
-              <image href={`${ART}near-pines.png`} x="836" width="836" height="470" />
-            </g>
-          </>
-        )}
-        {visible !== 'tunnel' && visible !== 'depot' && (
-          <g className="pixel-scroll pixel-scroll-ground">
-            <image href={`${ART}foreground-ground.png`} width="836" height="470" />
-            <image href={`${ART}foreground-ground.png`} x="836" width="836" height="470" />
           </g>
         )}
         {rain > 0 && (

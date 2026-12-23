@@ -2179,9 +2179,6 @@ a {
 .pixel-art image {
   image-rendering: pixelated;
 }
-.in-motion .pixel-valley-drift {
-  animation: pixel-distant-drift 52s ease-in-out infinite alternate;
-}
 .pixel-architecture-lights {
   animation: pixel-light-flicker 4.6s steps(4) infinite alternate;
 }
@@ -2193,33 +2190,6 @@ a {
 }
 .pixel-distant-birds {
   animation: pixel-birds-drift 22s ease-in-out infinite alternate;
-}
-.in-motion .pixel-scroll-mid {
-  animation: pixel-pass-by 76s linear infinite;
-}
-.in-motion .pixel-scroll-near {
-  animation: pixel-pass-by 34s linear infinite;
-}
-.in-motion .pixel-scroll-ground {
-  animation: pixel-pass-by 17s linear infinite;
-}
-.slowing .pixel-scroll-mid {
-  animation-duration: 145s;
-}
-.slowing .pixel-scroll-near {
-  animation-duration: 68s;
-}
-.slowing .pixel-scroll-ground {
-  animation-duration: 42s;
-}
-.motion-gentle .pixel-scroll-mid {
-  animation-duration: 145s;
-}
-.motion-gentle .pixel-scroll-near {
-  animation-duration: 68s;
-}
-.motion-gentle .pixel-scroll-ground {
-  animation-duration: 42s;
 }
 .motion-gentle.in-motion .cabin-art {
   animation-duration: 6s;
@@ -2248,16 +2218,6 @@ a {
 .reduced .cabin-art,
 .reduced .cabin-art * {
   animation: none !important;
-}
-@keyframes pixel-pass-by {
-  to {
-    transform: translateX(-836px);
-  }
-}
-@keyframes pixel-distant-drift {
-  to {
-    transform: translateX(-14px);
-  }
 }
 @keyframes pixel-fog-drift {
   to {
@@ -3545,15 +3505,6 @@ button.notebook-object {
     opacity: 0;
   }
 }
-.in-motion .pixel-scroll-near {
-  animation-duration: 6s;
-}
-.in-motion .pixel-scroll-mid {
-  animation-duration: 14s;
-}
-.in-motion .pixel-scroll-ground {
-  animation-duration: 3.5s;
-}
 .reduced .rail-world-event {
   animation: none;
 }
@@ -3866,11 +3817,9 @@ button.notebook-object {
   pointer-events: auto;
 }
 
+/* Leave the old panorama opaque beneath the incoming one. */
 .rail-scene-enter {
-  animation: rail-scene-in 0.45s ease-out both;
-}
-.rail-scene-exit {
-  animation: rail-scene-out 0.45s ease-out both;
+  animation: rail-scene-in ease-in-out both;
 }
 @keyframes rail-scene-in {
   from {
@@ -3880,56 +3829,11 @@ button.notebook-object {
     opacity: 1;
   }
 }
-@keyframes rail-scene-out {
-  from {
-    opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+  .cabin-art,
+  .cabin-art * {
+    animation: none !important;
   }
-  to {
-    opacity: 0;
-  }
-}
-.pixel-scroll-mid,
-.in-motion .pixel-scroll-mid,
-.slowing .pixel-scroll-mid,
-.motion-gentle .pixel-scroll-mid {
-  animation: pixel-pass-by 76s linear infinite;
-}
-.pixel-scroll-near,
-.in-motion .pixel-scroll-near,
-.slowing .pixel-scroll-near,
-.motion-gentle .pixel-scroll-near {
-  animation: pixel-pass-by 34s linear infinite;
-}
-.pixel-scroll-ground,
-.in-motion .pixel-scroll-ground,
-.slowing .pixel-scroll-ground,
-.motion-gentle .pixel-scroll-ground {
-  animation: pixel-pass-by 17s linear infinite;
-}
-.pixel-scroll,
-.tunnel-passing-lights {
-  animation-play-state: paused;
-}
-.in-motion .pixel-scroll,
-.in-motion .tunnel-passing-lights {
-  animation-play-state: running;
-}
-.tunnel-passing-lights {
-  animation: tunnel-lights-pass 4s linear infinite;
-}
-@keyframes tunnel-lights-pass {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-190px);
-  }
-}
-.at-station .rail-scene-enter,
-.reduced .rail-scene-enter,
-.at-station .rail-scene-exit,
-.reduced .rail-scene-exit {
-  animation-duration: 0.01s;
 }
 @media (max-width: 800px) {
   .cabin-objects-right .ticket-object {

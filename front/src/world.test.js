@@ -80,3 +80,14 @@ describe('railway world', () => {
     }
   })
 })
+
+it('brakes only for the next pending stop or the final station', () => {
+  const breaks = [
+    { status: 'pending', at_minutes: 90 },
+    { status: 'completed', at_minutes: 15 },
+    { status: 'pending', at_minutes: 60 },
+  ]
+  expect(deriveWorld({ ...journey, breaks }, 3593).secondsToStop).toBe(7)
+  expect(deriveWorld({ ...journey, breaks }, 3602).secondsToStop).toBe(0)
+  expect(deriveWorld(journey, journey.duration_minutes * 60 - 4).secondsToStop).toBe(4)
+})

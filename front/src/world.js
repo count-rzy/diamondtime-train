@@ -114,6 +114,12 @@ const regions = [
   },
 ]
 
+// These two shipped illustrations have their filenames reversed.
+export function sceneFile(scene) {
+  const art = { city: 'village', village: 'city', tunnel: 'tunnel-v3' }
+  return `rail-${art[scene] || scene}.png`
+}
+
 export function hashSeed(seed = '') {
   let hash = 2166136261
   for (const character of seed) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619)
@@ -179,6 +185,11 @@ export function deriveWorld(journey, elapsedSinceFetch = 0, eventsEnabled = true
   const regionFraction = region ? (distanceMeters - region.start) / (region.end - region.start) : 0
   const progress =
     journey.status === 'completed' ? 100 : duration ? (productiveSeconds / duration) * 100 : 0
+  const nextStop = (journey.breaks || []).reduce(
+    (end, stop) => (stop.status === 'pending' ? Math.min(end, stop.at_minutes * 60) : end),
+    duration,
+  )
+  const secondsToStop = Math.max(0, nextStop - productiveSeconds)
   const arriving = journey.status === 'completed'
   const slot = Math.floor(distanceMeters / 2400)
   const seed = hashSeed(journey.route_seed || String(journey.id))
@@ -197,6 +208,7 @@ export function deriveWorld(journey, elapsedSinceFetch = 0, eventsEnabled = true
     region,
     regionFraction: Math.max(0, Math.min(1, regionFraction)),
     productiveSeconds,
+    secondsToStop,
     distanceMeters,
     totalMeters,
     remainingMeters: arriving ? 0 : Math.max(0, totalMeters - distanceMeters),
