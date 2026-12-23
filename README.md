@@ -8,22 +8,22 @@
 
 <br>
 
-[![Experimental pre-release](https://img.shields.io/badge/release-v1.0.0--exp.1-c88f52?style=flat-square)](https://github.com/count-rzy/diamondtime-train/releases/tag/v1.0.0-exp.1)
+[![Stable release](https://img.shields.io/badge/release-v1.5.0-c88f52?style=flat-square)](https://github.com/count-rzy/diamondtime-train/releases/tag/v1.5.0)
 ![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-263a55?style=flat-square)
 ![Local first](https://img.shields.io/badge/data-local--first-355a4d?style=flat-square)
 ![React](https://img.shields.io/badge/interface-React-263a55?style=flat-square)
 
 <br>
 
-**[Download for Windows](https://github.com/count-rzy/diamondtime-train/releases/tag/v1.0.0-exp.1)** &nbsp; · &nbsp; [What’s included](#the-journey) &nbsp; · &nbsp; [Screenshots](#a-look-inside) &nbsp; · &nbsp; [Development](#for-developers)
+**[Download for Windows](https://github.com/count-rzy/diamondtime-train/releases/tag/v1.5.0)** &nbsp; · &nbsp; [What’s included](#the-journey) &nbsp; · &nbsp; [Screenshots](#a-look-inside) &nbsp; · &nbsp; [Development](#for-developers)
 
 <br>
 
 </div>
 
-> **Experimental pre-release.** Last Train v1.0 EXP is an early release and some workflows may still have bugs. Create a backup before major updates. In-app backup restoration is not yet supported.
+ > **Stable Windows release v1.5.0.** Back up your data before major updates. In-app backup restoration is not yet supported.
 
-> **Source vs download (23 Dec 2026):** `main` includes newer scenery, paper tickets and interior redesigns. The linked `v1.0.0-exp.1` ZIP is **older** and does not contain those updates. [The next portable build checklist](docs/releases/v1.0.0-exp.2.md) is prepared, but no new binary has been released yet.
+ > **Release packaging:** the verified Windows build must be attached to the `v1.5.0` GitHub Release before the download link is live.
 
 ## The journey
 
@@ -65,9 +65,9 @@ It is a small local companion for work, rest and reflection — one quiet mile a
 
 ## Windows portable edition
 
-The experimental download is a Windows x64 portable ZIP. **Python, Node.js and VS Code are not needed** to use it.
+The Windows x64 portable download is a ZIP. **Python, Node.js and VS Code are not needed** to use it.
 
-1. [Download the Windows ZIP](https://github.com/count-rzy/diamondtime-train/releases/tag/v1.0.0-exp.1) from the experimental release.
+1. [Download the Windows ZIP](https://github.com/count-rzy/diamondtime-train/releases/tag/v1.5.0) from the v1.5.0 release.
 2. Extract the entire archive to a writable folder; keep the EXE files, `_internal` folder and other packaged files together.
 3. Double-click **Start Last Train.exe**. The application opens in your browser and runs locally on your computer.
 4. When you are finished, double-click **Stop Last Train.exe**. Closing the browser tab alone may leave the local server running.
@@ -106,7 +106,7 @@ Third-party software, fonts, and contributed material remain subject to their ow
 
 **Also special thanks to Hayko (KernelPanicKid) for mading linux version**
 
-The stable v1.0 documentation will include a longer acknowledgement, as recorded in the [stable documentation plan](docs/STABLE-1.0-DOCUMENTATION-TODO.md).
+Future documentation may include a longer acknowledgement, as recorded in the [stable documentation plan](docs/STABLE-1.0-DOCUMENTATION-TODO.md).
 
 <div align="center">
 
