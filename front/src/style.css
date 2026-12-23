@@ -1309,19 +1309,6 @@ a {
   display: grid;
   place-items: center;
 }
-.player-progress {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  font-size: 11px;
-  color: #a5b1bd;
-}
-.player-progress input {
-  width: 100%;
-  accent-color: var(--gold);
-  height: 3px;
-}
 .player-volume {
   display: flex;
   align-items: center;
@@ -1666,7 +1653,6 @@ a {
   .player-controls {
     gap: 0;
   }
-  .player-progress,
   .player-volume {
     display: none;
   }
@@ -2330,7 +2316,6 @@ a {
 .music-player.in-world .track-info {
   width: 85px;
 }
-.music-player.in-world .player-progress,
 .music-player.in-world .player-volume {
   display: none;
 }
@@ -2826,27 +2811,6 @@ html[lang='ru'] .ticket-object strong {
   }
 }
 
-.expanded-audio-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  margin-bottom: 14px;
-}
-.expanded-audio-controls label {
-  display: grid;
-  gap: 6px;
-  font-size: 12px;
-  color: #e9d3ad;
-}
-.expanded-audio-controls input {
-  max-width: 100%;
-  accent-color: #e5b77b;
-}
-.expanded-audio-controls .button {
-  padding: 8px;
-  min-height: 36px;
-}
 .preferences select,
 .data-management select {
   color: #eee1cb;
@@ -3587,9 +3551,6 @@ button.notebook-object {
   min-height: 80px;
   flex-wrap: wrap;
 }
-.radio-panel .player-progress {
-  min-width: 160px;
-}
 .radio-panel .player-extra {
   max-height: none;
 }
@@ -3700,7 +3661,6 @@ button.notebook-object {
   .radio-panel .player-main {
     padding: 12px;
   }
-  .radio-panel .player-progress,
   .radio-panel .player-volume {
     display: flex;
   }

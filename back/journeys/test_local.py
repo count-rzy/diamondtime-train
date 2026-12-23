@@ -31,6 +31,18 @@ class LocalWorkflowTests(TestCase):
     def journey(self):
         return self.post('/api/journeys/', {'title': 'Offline', 'starting_station': 'Home', 'destination_station': 'Done', 'duration_minutes': 60})
 
+    def test_missing_page_serves_branded_404_only_for_html_navigation(self):
+        with tempfile.TemporaryDirectory() as directory, override_settings(FRONTEND_DIR=Path(directory)):
+            (Path(directory) / 'index.html').write_bytes(b'Last Train app')
+            page = self.client.get('/unknown', HTTP_ACCEPT='text/html')
+            self.assertEqual(page.status_code, 404)
+            self.assertEqual(b''.join(page.streaming_content), b'Last Train app')
+            for url in ['/api/missing/', '/art/missing', '/assets/missing', '/missing.js']:
+                response = self.client.get(url, HTTP_ACCEPT='text/html')
+                self.assertEqual(response.status_code, 404)
+                self.assertFalse(response.streaming)
+            self.assertFalse(self.client.get('/unknown', HTTP_ACCEPT='application/json').streaming)
+
     def test_first_run_anonymous_crud_and_persistence(self):
         self.assertEqual(LocalContext.objects.count(), 1)
         self.assertFalse(local_context().owner.has_usable_password())

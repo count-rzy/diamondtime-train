@@ -137,6 +137,20 @@ export default function MusicPlayer({ open = false, onClose, onPlaybackChange })
         }
         engine.current.media = audio
         await audio.play()
+        // The media element is released on pause. Keep its measured duration
+        // with this local track so the tuning dial remains usable.
+        if (
+          generation === startGeneration.current &&
+          !selected.duration &&
+          Number.isFinite(audio.duration)
+        ) {
+          const seconds = audio.duration
+          setFiles((library) =>
+            library.map((file) =>
+              file.url === selected.url ? { ...file, duration: seconds } : file,
+            ),
+          )
+        }
       } else {
         const context = engine.current.context || new AudioContext()
         engine.current.context = context
@@ -327,8 +341,37 @@ export default function MusicPlayer({ open = false, onClose, onPlaybackChange })
   return open ? (
     <OverlayFrame title={t('audio.radio')} kind="radio-overlay" onClose={onClose}>
       <div data-caption={t('audio.radio')} className="music-player radio-panel">
+        <div className="receiver" data-playing={playing && !muted}>
+          <div className="speaker-grille" />
+          <div className="dial-glass">
+            <b>✦ LAST TRAIN ✦</b>
+            <input
+              className="frequency-scale"
+              aria-valuetext={display(currentTime) + ' / ' + display(knownDuration)}
+              disabled={!track || !knownDuration}
+              aria-label={t('ui.playback_position')}
+              type="range"
+              min="0"
+              max={Math.max(1, knownDuration)}
+              value={Math.min(position, knownDuration || 1)}
+              onChange={(event) => {
+                const at = Number(event.target.value)
+                setPosition(at)
+                if (playing) start(at)
+              }}
+            />
+            <span>
+              {display(currentTime)} / {display(knownDuration)}
+            </span>
+          </div>
+          <div className="speaker-grille" />
+        </div>
         <div className="player-main">
-          <button className="album-art" aria-label={t('ui.expand_music_player')} onClick={onClose}>
+          <button
+            className="album-art"
+            aria-label={t('ui.collapse_music_player')}
+            onClick={onClose}
+          >
             <Music2 size={22} />
           </button>
           <div className="track-info">
@@ -371,26 +414,10 @@ export default function MusicPlayer({ open = false, onClose, onPlaybackChange })
               <SkipForward size={17} />
             </button>
           </div>
-          <div className="player-progress">
-            <span>{display(currentTime)}</span>
-            <input
-              aria-label={t('ui.playback_position')}
-              type="range"
-              min="0"
-              max={Math.max(1, knownDuration)}
-              value={Math.min(position, knownDuration || 1)}
-              onChange={(event) => {
-                const at = Number(event.target.value)
-                setPosition(at)
-                if (playing) start(at)
-              }}
-            />
-            <span>{display(knownDuration)}</span>
-          </div>
           <div className="player-volume">
             <button
               className="icon-button"
-              aria-label={muted ? t('ui.unmute') : t('ui.mute')}
+              aria-label={muted ? t('ui.unmute_radio') : t('ui.mute_radio')}
               onClick={toggleMute}
             >
               {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
@@ -408,42 +435,6 @@ export default function MusicPlayer({ open = false, onClose, onPlaybackChange })
           </div>
         </div>
         <div className="player-extra">
-          <div className="expanded-audio-controls">
-            <label>
-              {t('ui.playback_position')}{' '}
-              <input
-                aria-label={t('ui.expanded_playback_position')}
-                type="range"
-                min="0"
-                max={Math.max(1, knownDuration)}
-                value={Math.min(position, knownDuration || 1)}
-                onChange={(event) => {
-                  const at = Number(event.target.value)
-                  setPosition(at)
-                  if (playing) start(at)
-                }}
-              />
-              <small>
-                {display(position)} / {display(knownDuration)}
-              </small>
-            </label>
-            <label>
-              {t('ui.volume')}{' '}
-              <input
-                aria-label={t('ui.expanded_music_volume')}
-                type="range"
-                min="0"
-                max="100"
-                value={volume}
-                onChange={(event) => setVolume(Number(event.target.value))}
-                onPointerUp={persistVolume}
-                onKeyUp={persistVolume}
-              />
-            </label>
-            <button className="button secondary" onClick={toggleMute}>
-              {muted ? t('ui.unmute_radio') : t('ui.mute_radio')}
-            </button>
-          </div>
           <div className="playlist-heading">
             <ListMusic size={17} />
             <strong>{t('ui.playlist')}</strong>

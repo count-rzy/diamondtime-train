@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import RailIllustration from './RailIllustration'
 import { ArrowLeft, ChevronLeft, ChevronRight, TrainFront } from 'lucide-react'
 import { api } from './api'
 import { formatNumber, t, useLanguage } from './i18n'
@@ -157,7 +158,7 @@ function AtlasView({ journey, world, atmosphere, error = '', embedded = false })
       )}
       {!world ? (
         <div className="atlas-empty">
-          <TrainFront size={34} />
+          <RailIllustration kind="train" />
           <p>{t('rail.no_journey')}</p>
           <Link className="button primary" to="/journeys/new">
             {t('ui.new_journey')}

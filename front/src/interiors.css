@@ -1,0 +1,1074 @@
+/* Carriage fittings. Keep the scenery renderer and ticket on their own styles. */
+:root {
+  --rail-face: 'Press Start 2P', monospace;
+  --stock: #efd6a6 url('/art/paper-texture.png') repeat;
+  --enamel: #1c3939 url('/art/panel-texture.png') repeat;
+  --brass: #d8a367;
+  --ink: #31251f;
+  --frame: inset 0 0 0 2px #332423, 0 0 0 2px #3a2521, 5px 6px #100f16a6;
+  --sheet: inset 0 0 0 3px #ffe8bc, inset 0 0 0 4px #b08c5d, 3px 4px #78563c, 6px 7px #100f1699;
+}
+.app-shell:not(.immersive-shell) .shell-main,
+.not-found {
+  background:
+    linear-gradient(90deg, #080d17a1, transparent 13%, transparent 87%, #080d17a1),
+    repeating-linear-gradient(#0000 0 66px, #080d166b 66px 68px, #ebac6021 68px 69px),
+    url('/art/panel-texture.png'), #302527;
+}
+.app-shell .mobile-header,
+.notebook-dialog .notebook-toolbar,
+.radio-overlay .object-overlay-toolbar {
+  background: var(--enamel);
+  color: #ffe4ac;
+  border-bottom: 3px double var(--brass);
+}
+.app-shell .mobile-header button {
+  color: #ffe4ac;
+}
+.app-shell .train-sound-status {
+  background: var(--enamel);
+  box-shadow: inset 0 0 0 2px #11232b;
+}
+.content:not(.immersive-content) {
+  max-width: 1300px;
+  padding: 32px clamp(20px, 3vw, 48px) 68px;
+}
+.content[data-room='journeys/new'] {
+  padding-top: clamp(26px, 9vh, 108px);
+}
+.content[data-room='diary'] {
+  --landscape: url('/art/rail-lake.png');
+}
+.content[data-room='statistics'] {
+  --landscape: url('/art/rail-bridge.png');
+}
+.content[data-room='history'] {
+  --landscape: url('/art/rail-forest.png');
+}
+.content[data-room='settings'] {
+  --landscape: url('/art/rail-depot.png');
+}
+.content[data-room='atlas'] {
+  --landscape: url('/art/rail-city.png');
+}
+.content .atlas-page:not(.atlas-embedded) {
+  background: none;
+  padding: 0;
+  min-height: auto;
+}
+.content :is(.page-heading, .atlas-heading) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px 30px;
+  min-height: 152px;
+  margin: 0 0 28px;
+  background:
+    linear-gradient(90deg, #0b1923fa 0%, #0b1923e6 26%, #101b2938 75%),
+    var(--landscape) center 48% / cover;
+  border: 4px solid #9c6b45;
+  box-shadow:
+    inset 0 0 0 2px #221a21,
+    inset 0 0 0 5px #d6a56880,
+    0 0 0 3px #17141a,
+    5px 7px #130e15ad;
+  image-rendering: pixelated;
+}
+.content :is(.page-heading, .atlas-heading) h1,
+.not-found h1 {
+  font: clamp(18px, 2.05vw, 28px)/1.5 var(--rail-face);
+  letter-spacing: 0;
+  color: #ffe8bd;
+  text-shadow: 3px 3px #150f17;
+  margin: 10px 0 5px;
+  overflow-wrap: anywhere;
+}
+.content :is(.page-heading, .atlas-heading) p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #f7e6cd;
+  text-shadow:
+    1px 1px 2px #060711,
+    0 0 6px #030714;
+  margin: 0;
+  max-width: 52ch;
+}
+.content .heading-star {
+  display: none;
+}
+.content :is(.page-heading, .atlas-heading) .eyebrow {
+  color: #ffc97e;
+  font: 9px/1.65 var(--rail-face);
+  letter-spacing: 0;
+}
+.content:not(.immersive-content, [data-room='journeys/new']) .button,
+.radio-overlay .button,
+.not-found .button,
+.server-alert button,
+.notebook-new,
+.notebook-footer button {
+  border: 2px solid #56341e;
+  border-radius: 0;
+  box-shadow:
+    inset 0 2px #ffdf9d,
+    0 3px #39241d;
+  background: #e6b578;
+  color: #301f18;
+  white-space: normal;
+  font:
+    700 14px/1.45 'Noto Sans',
+    sans-serif;
+}
+.content:not(.immersive-content, [data-room='journeys/new']) .button:enabled:hover,
+.content:not(.immersive-content) a.button:hover,
+.radio-overlay .button:hover {
+  filter: brightness(1.1);
+}
+.content :is(.page-heading, .atlas-heading) .button {
+  flex: none;
+  max-width: 40%;
+}
+.content :is(.diary-modal, .empty-state, .settings-grid) .button.primary,
+.notebook-footer button:not(:disabled),
+.notebook-new:not(:disabled) {
+  background: #214d47;
+  color: #fff1c4;
+  box-shadow:
+    inset 0 2px #638879,
+    0 3px #142b2a;
+  border-color: #112f30;
+}
+.content:not(.immersive-content) .panel,
+.atlas-page .atlas-empty,
+.server-alert {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-radius: 0;
+  border: 3px solid #a8794d;
+  box-shadow: var(--frame);
+  background: var(--enamel);
+  color: #ffe8bd;
+}
+.content .panel .eyebrow {
+  font: 9px/1.65 var(--rail-face);
+  letter-spacing: 0;
+  color: #efc084;
+}
+.content:not(.immersive-content)
+  :is(
+    .empty-state,
+    .diary-entry,
+    .diary-modal,
+    .history-card,
+    .activity-panel,
+    .settings-grid > .panel:first-child
+  ),
+.atlas-page .atlas-empty {
+  background: var(--stock);
+  border: 2px solid #775037;
+  box-shadow: var(--sheet);
+  color: var(--ink);
+}
+.content
+  :is(
+    .diary-entry,
+    .diary-modal,
+    .history-card,
+    .activity-panel,
+    .settings-grid > .panel:first-child
+  )
+  .eyebrow {
+  color: #813723;
+}
+.content
+  :is(
+    .diary-entry,
+    .diary-modal,
+    .history-card,
+    .activity-panel,
+    .settings-grid > .panel:first-child
+  )
+  h2 {
+  color: #173d3a;
+}
+.content
+  :is(.empty-state, .diary-entry, .history-card, .activity-panel, .data-management, .atlas-empty)
+  :is(p, small) {
+  color: #574132;
+}
+.rail-print {
+  display: block;
+  width: 124px;
+  color: #254945;
+  image-rendering: pixelated;
+}
+.content .empty-state,
+.atlas-page .atlas-empty {
+  text-align: center;
+  padding: 40px 18px;
+  max-width: 720px;
+  margin: 32px auto 0;
+}
+.content :is(.empty-state, .atlas-empty) .rail-print {
+  margin: 0 auto 16px;
+  width: 128px;
+  color: #254945;
+}
+.content .empty-state h2 {
+  color: #193e39;
+  margin: 0 auto 10px;
+  font-size: 22px;
+}
+.content .empty-state p {
+  margin: 8px 0 20px;
+}
+.content .empty-state .button {
+  margin: 0;
+}
+.content .empty-state .button svg {
+  margin: 0;
+  color: inherit;
+}
+.content :is(.success-box, .error-box) {
+  border-radius: 0;
+  border: 2px solid currentColor;
+  background: #162f2e;
+  color: #b9e7c4;
+}
+.content .error-box {
+  background: #5e2824;
+  color: #ffe2c1;
+}
+.content .muted {
+  color: #dfc8a9;
+}
+.content
+  :is(
+    .diary-entry,
+    .diary-modal,
+    .history-card,
+    .settings-grid > .panel:first-child,
+    .activity-panel,
+    .empty-state,
+    .atlas-empty
+  )
+  :focus-visible,
+.notebook-page :focus-visible {
+  outline: 3px solid #006760;
+  outline-offset: 2px;
+}
+
+/* The journal uses the same ruled stock and binding as the notebook in the compartment. */
+.content .diary-search input {
+  color: #ffecc4;
+  background: #14292c;
+  border: 2px solid #bd905e;
+  border-radius: 0;
+  box-shadow: inset 2px 3px #0c171c;
+}
+.content .diary-search input::placeholder {
+  color: #d0c0a6;
+}
+.content .diary-search svg {
+  color: #deb374;
+}
+.content .diary-grid {
+  gap: 24px;
+}
+.content:not(.immersive-content) .diary-entry {
+  position: relative;
+  padding: 24px 24px 24px 36px;
+  background:
+    linear-gradient(90deg, transparent 22px, #b34a353d 22px 24px, transparent 24px), var(--stock);
+}
+.diary-entry:before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: 26px;
+  width: 17px;
+  height: 22px;
+  background: #8f3927;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%);
+}
+.diary-entry .entry-top {
+  border-bottom: 2px solid #7555346b;
+  padding-bottom: 8px;
+}
+.diary-entry .entry-top > div {
+  display: flex;
+  flex: none;
+}
+.content :is(.diary-entry, .diary-modal) .icon-button {
+  color: #523323;
+  width: 38px;
+  height: 38px;
+  border-radius: 0;
+}
+.content :is(.diary-entry, .diary-modal) .icon-button:hover {
+  background: #c19561;
+}
+.content .diary-entry p {
+  font:
+    17px/28px Georgia,
+    serif;
+  background: repeating-linear-gradient(transparent 0 27px, #51452f30 27px 28px);
+}
+.content .diary-modal {
+  padding: 24px;
+  max-height: calc(100dvh - 40px);
+}
+.content .modal-heading {
+  border-bottom: 4px double #98724d;
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+}
+.content :is(.diary-modal, .settings-grid) .form-stack label {
+  color: #533722;
+}
+.content :is(.diary-modal, .settings-grid) .form-stack :is(input, textarea, select),
+.data-management select {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2px solid #875a38;
+  background: #fff2d378;
+  color: #193836;
+  font-size: 16px;
+  min-height: 40px;
+  padding: 9px 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+.content :is(.diary-modal, .settings-grid) .form-stack :is(input, textarea)::placeholder {
+  color: #70543c;
+}
+.content :is(.diary-modal, .settings-grid) .form-stack :is(input, textarea, select):focus {
+  outline: 2px solid #155852;
+  box-shadow: none;
+}
+.content .diary-modal .form-stack textarea {
+  font:
+    18px/28px Georgia,
+    serif;
+  padding: 2px 10px;
+  background: repeating-linear-gradient(transparent 0 27px, #7c684a54 27px 28px), #fff2d378;
+}
+.notebook-dialog .notebook-toolbar {
+  border-color: #a17a4d;
+}
+.notebook-book .notebook-list button.selected {
+  background: #254846;
+  color: #fff2cc;
+}
+.notebook-list button.selected small {
+  color: #ffdda1;
+}
+.notebook-book :is(.notebook-new, .notebook-footer button) {
+  border-radius: 0;
+}
+.notebook-page .notebook-page-top {
+  color: #853f2e;
+}
+.notebook-dialog .notebook-page :is(input, textarea)::placeholder {
+  color: #775537;
+}
+
+/* Archive counterfoils. Each image comes from that journey's route. */
+.content .history-list {
+  gap: 20px;
+}
+.content .history-card {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr) minmax(180px, 28%);
+  gap: 22px;
+  padding: 0 20px;
+  align-items: center;
+}
+.history-card .history-icon {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #ffebbd;
+  padding: 5px;
+  border: 1px solid #976941;
+  box-shadow: 2px 3px #69432454;
+  color: #793824;
+  transform: rotate(-2deg);
+}
+.history-icon img {
+  width: 100%;
+  height: 75px;
+  object-fit: cover;
+  object-position: 50% 42%;
+  image-rendering: pixelated;
+  display: block;
+}
+.history-icon span {
+  display: block;
+  text-align: center;
+  font: 9px/1 var(--rail-face);
+  padding: 9px 0 4px;
+}
+.history-card h2 {
+  overflow-wrap: anywhere;
+}
+.history-card p {
+  flex-wrap: wrap;
+}
+.history-card p svg {
+  color: #993629;
+  flex-shrink: 0;
+}
+.history-card .history-progress {
+  min-width: 0;
+  align-self: stretch;
+  margin: 0;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  text-align: left;
+  border-left: 3px dashed #9a7248;
+  padding: 18px 0 18px 22px;
+}
+.history-progress strong,
+.history-progress a {
+  color: #154641;
+}
+.history-progress small {
+  font-size: 12px;
+}
+.history-progress a {
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.history-card .progress-track {
+  margin: 0 0 3px;
+  height: 8px;
+  background: #c2a67a;
+}
+.history-card .progress-track span {
+  background: repeating-linear-gradient(90deg, #25534d 0 8px, #172f2a 8px 10px);
+}
+
+/* Station counters, indicator strips and the latest entries on a paper roll. */
+.content .metrics-grid {
+  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.content .metric {
+  padding: 18px;
+  gap: 12px;
+}
+.metric .counter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: auto;
+  color: #ffda92;
+  font: 24px/1 var(--rail-face);
+}
+.counter span {
+  background: linear-gradient(#121e23 48%, #020a0a 48% 52%, #1a272b 52%);
+  box-shadow:
+    0 2px #718079,
+    inset 0 2px #050b10;
+  padding: 11px 5px 9px;
+  text-shadow: 0 2px #9c5636;
+}
+.content .metric small,
+.content .chart-foot small {
+  color: #dbcaa9;
+}
+.content .stats-columns {
+  gap: 23px;
+  margin-top: 24px;
+  align-items: start;
+}
+.content .stats-columns h2 {
+  margin-top: 6px;
+}
+.content .chart-track {
+  border: 2px solid #101f24;
+  height: 15px;
+  background: #132327;
+  position: relative;
+}
+.chart-track:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 10px, #142629 10px 12px);
+}
+.content .chart-track span {
+  background: #83c8ae;
+}
+.content .chart-track.gold span {
+  background: #f1b96a;
+}
+.chart-panel .bar-row > div:first-child {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chart-panel .bar-row strong {
+  font: 11px/1.55 var(--rail-face);
+  color: #ffdda4;
+}
+.chart-panel .chart-foot {
+  border-color: #876e4f;
+  flex-wrap: wrap;
+}
+.activity-panel .activity-item {
+  border-color: #a5825d;
+  position: relative;
+}
+.activity-panel .activity-dot {
+  background: #923b29;
+  box-shadow:
+    0 0 0 2px #f6d69b,
+    0 0 0 4px #993e2d;
+  border-radius: 0;
+  flex: none;
+}
+.activity-item > div {
+  min-width: 0;
+}
+
+/* Passenger card and controls */
+.content .settings-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  align-items: start;
+  gap: 24px;
+}
+.settings-grid .rail-print {
+  float: right;
+  width: 92px;
+  border: 3px double #96704a;
+  padding: 4px;
+  background: #dec291;
+}
+.settings-grid .form-stack {
+  clear: both;
+  gap: 14px;
+}
+.settings-grid .data-management {
+  border-top: 4px double #8e6945;
+  padding-top: 22px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.settings-grid .data-management .button {
+  margin: 0 6px 9px 0;
+}
+.settings-grid .data-management code {
+  display: block;
+  background: #cfad7959;
+  padding: 9px;
+  overflow-wrap: anywhere;
+}
+.content .settings-grid h2 {
+  font-size: 22px;
+  line-height: 1.35;
+  margin: 7px 0 22px;
+}
+.settings-grid .toggle-row,
+.settings-grid .volume-setting {
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid #d5b2804f;
+}
+.settings-grid .preferences small,
+.settings-grid .audio-preferences p {
+  color: #d3cbb6;
+  line-height: 1.55;
+}
+.settings-grid .audio-preferences {
+  margin: 18px 0 2px;
+  background: #091b21a6;
+  padding: 16px;
+  border: 2px solid #946944;
+  box-shadow: inset 2px 3px #101418;
+}
+.audio-preferences h3 {
+  margin: 0;
+  color: #efc084;
+  font: 10px/1.7 var(--rail-face);
+}
+.audio-preferences p {
+  margin: 8px 0 0;
+}
+.settings-grid .audio-preferences .toggle-row {
+  padding-block: 10px;
+}
+.settings-grid .preferences select,
+.radio-panel .playlist-heading select {
+  background: #0f2226;
+  border: 2px solid #ad8254;
+  color: #ffe9bc;
+  border-radius: 0;
+  padding: 9px;
+  max-width: 50%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.settings-grid input[type='checkbox'] {
+  appearance: none;
+  display: grid;
+  align-items: center;
+  width: 49px;
+  height: 26px;
+  border: 2px solid #a17e56;
+  box-shadow:
+    inset 2px 2px #0a1217,
+    2px 2px #111d1c;
+  background: #1b2025;
+  cursor: pointer;
+  flex: none;
+  margin: 0;
+}
+.settings-grid input[type='checkbox']::before {
+  content: '';
+  height: 18px;
+  width: 18px;
+  margin: 2px;
+  background: linear-gradient(90deg, #ba9765 0 30%, #f9d595 30% 65%, #c89b60 65%);
+  box-shadow:
+    inset 0 2px #ffdda4,
+    inset 0 -2px #795737,
+    2px 0 #372b26;
+}
+.settings-grid input[type='checkbox']:checked {
+  background: linear-gradient(90deg, #377760, #286353);
+  border-color: #d6b278;
+}
+.settings-grid input[type='checkbox']:checked::before {
+  transform: translateX(23px);
+  box-shadow:
+    -13px 0 0 -6px #ffeb9c,
+    inset 0 2px #ffe5ac,
+    inset 0 -2px #8f5634;
+}
+@media (forced-colors: active) {
+  .settings-grid input[type='checkbox'] {
+    appearance: auto;
+  }
+  .settings-grid input[type='checkbox']::before {
+    display: none;
+  }
+}
+.settings-grid input[type='range'],
+.radio-panel input[type='range'] {
+  accent-color: #ffd085;
+  cursor: pointer;
+  max-width: 100%;
+  min-width: 0;
+}
+.content .settings-grid .volume-setting output {
+  font: 10px/1.5 var(--rail-face);
+  padding: 7px 8px;
+  background: #102329;
+  color: #ffce83;
+}
+
+/* Folding railway charts */
+.content .atlas-status,
+.atlas-overlay .atlas-status {
+  background: var(--stock);
+  color: var(--ink);
+  border: 2px solid #836444;
+  box-shadow: var(--sheet);
+  gap: 12px;
+  padding: 14px 16px;
+}
+.content .atlas-navigation,
+.atlas-overlay .atlas-navigation {
+  color: #ffdeb0;
+  gap: 12px;
+}
+.atlas-page .atlas-navigation small,
+.atlas-page .atlas-navigation-hint {
+  color: #dac6ab;
+}
+.atlas-page .atlas-point-info {
+  background: #183b39;
+  color: #ffe4b8;
+}
+.atlas-overlay .atlas-page .button {
+  border: 2px solid #965934;
+  border-radius: 0;
+  background: #eec48c;
+  color: #1d2525;
+  white-space: normal;
+}
+.atlas-embedded .atlas-empty p {
+  color: #493725;
+}
+
+/* Radio cabinet. The sliding needle reads the current track, including seeks. */
+.object-overlay-dialog.radio-overlay {
+  width: min(730px, 100%);
+  border: 4px solid #996643;
+  box-shadow:
+    0 0 0 2px #442e2a,
+    0 0 0 4px #c69a60,
+    8px 10px #0c111b;
+  background: #4b2a20;
+}
+.radio-overlay .radio-panel {
+  background:
+    repeating-linear-gradient(0deg, #351b1942 0 3px, transparent 3px 9px),
+    url('/art/panel-texture.png'), #603726;
+  color: #ffe8bd;
+  padding: 17px;
+}
+.receiver {
+  display: grid;
+  grid-template-columns: 1fr minmax(165px, 1.6fr) 1fr;
+  gap: 15px;
+  align-items: stretch;
+  margin-bottom: 15px;
+}
+.speaker-grille {
+  background:
+    repeating-linear-gradient(#301f1f 0 3px, #98643e 3px 5px, transparent 5px 10px),
+    repeating-linear-gradient(90deg, #100f17 0 3px, #38282a 3px 5px);
+  border: 3px solid #c18d54;
+  box-shadow:
+    inset 3px 3px #1a1117,
+    2px 3px #2d1516;
+}
+.dial-glass {
+  border: 3px solid #b8844c;
+  box-shadow:
+    inset 0 0 0 2px #261920,
+    2px 3px #2d1516;
+  background: linear-gradient(90deg, #c78242, #ffd787 45%, #e3a654);
+  text-align: center;
+  color: #44261e;
+  font: 9px/1.55 var(--rail-face);
+  padding: 11px 14px;
+}
+.receiver[data-playing='true'] .dial-glass {
+  background: linear-gradient(90deg, #f1a24b, #fff7ab, #ffbd56);
+  box-shadow:
+    0 0 16px #ffad4b66,
+    inset 0 0 0 2px #48211d;
+}
+
+.radio-panel .frequency-scale {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 36px;
+  border: 0;
+  border-bottom: 2px solid #65351d;
+  margin: 3px 0 9px;
+  background:
+    repeating-linear-gradient(90deg, #4a251c 0 2px, transparent 2px 10%) bottom/100% 75% no-repeat,
+    repeating-linear-gradient(90deg, #57301e 0 1px, transparent 1px 2%) bottom/100% 40% no-repeat;
+}
+.frequency-scale::-webkit-slider-thumb {
+  appearance: none;
+  width: 5px;
+  height: 32px;
+  background: #b02019;
+  box-shadow: 1px 0 #fff1ad;
+  cursor: ew-resize;
+}
+.frequency-scale::-moz-range-thumb {
+  width: 5px;
+  height: 32px;
+  background: #b02019;
+  box-shadow: 1px 0 #fff1ad;
+  border: 0;
+  border-radius: 0;
+  cursor: ew-resize;
+}
+.frequency-scale:focus-visible {
+  outline: 2px solid #5f3022;
+}
+.radio-panel .player-volume input {
+  width: 110px;
+}
+.radio-panel .file-button {
+  position: relative;
+  overflow: hidden;
+}
+.radio-panel .file-button input {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.radio-panel .file-button:focus-within {
+  outline: 2px solid #ffe5a5;
+  outline-offset: 3px;
+}
+.radio-overlay .radio-panel .player-main,
+.radio-overlay .player-extra {
+  background: var(--enamel);
+  border: 2px solid #c19261;
+  box-shadow:
+    0 3px #261919,
+    inset 0 0 0 2px #132322;
+  padding: 15px;
+  gap: 10px;
+}
+.radio-panel .player-extra {
+  margin-top: 12px;
+}
+.radio-panel .track-info {
+  flex: 1 1 155px;
+  min-width: 0;
+}
+.radio-panel .track-info small {
+  color: #efdab7;
+}
+.radio-panel .album-art,
+.radio-panel .player-controls button,
+.radio-panel .file-button {
+  color: #362424;
+  box-shadow:
+    inset 0 2px #fff0b3,
+    0 3px #151716;
+  background: #dfb17b;
+  border-radius: 0;
+  border: 2px solid #855a3b;
+}
+.radio-panel .player-controls button {
+  width: 38px;
+  height: 38px;
+}
+.radio-panel .player-controls .play-button {
+  background: #f9d78a;
+  width: 46px;
+  height: 46px;
+}
+.radio-panel .player-controls button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.radio-panel .player-controls button:hover,
+.radio-panel .file-button:hover {
+  background: #ffe3a4;
+}
+.radio-panel .playlist-heading {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.radio-panel .playlist-heading select {
+  max-width: 100%;
+}
+.radio-panel .playlist-tracks {
+  gap: 0;
+  background: var(--stock);
+  box-shadow: inset 0 0 0 2px #bc9465;
+  padding: 5px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.radio-panel .playlist-tracks button {
+  color: #2b2825;
+  border: 0;
+  border-bottom: 1px dashed #896342;
+  min-height: 43px;
+  overflow-wrap: anywhere;
+  gap: 10px;
+}
+.radio-panel .playlist-tracks :is(span, small, p) {
+  color: #624430;
+}
+.radio-panel .playlist-tracks button:hover {
+  background: #c7904a4a;
+}
+.radio-panel .playlist-tracks button.selected {
+  background: #854032;
+  color: #fff1cf;
+}
+.radio-panel .playlist-tracks button.selected :is(span, small) {
+  color: inherit;
+}
+.radio-panel .playlist-tracks button:focus-visible {
+  outline: 3px solid #204448;
+  outline-offset: 0;
+}
+.radio-panel .playlist-tracks p {
+  padding-inline: 12px;
+}
+
+/* Platform states */
+.page-loading,
+.not-found {
+  background:
+    linear-gradient(#0911206e, #0d131fd9),
+    url('/art/rail-depot.png') center/cover;
+  image-rendering: pixelated;
+  color: #ffe4b7;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr;
+  place-items: center;
+  text-align: center;
+  padding: 24px;
+}
+.page-loading {
+  font: 12px/2 var(--rail-face);
+  text-shadow: 2px 2px #050a17;
+}
+.not-found > div:last-child,
+.server-alert {
+  background: var(--enamel);
+  border: 4px double #e6b376;
+  padding: clamp(20px, 5vw, 50px);
+  max-width: 640px;
+  color: #ffebc6;
+  box-shadow: var(--frame);
+}
+.server-alert {
+  margin: 10vh auto;
+  overflow-wrap: anywhere;
+}
+.server-alert button {
+  padding: 9px 16px;
+}
+.not-found .rail-print {
+  margin: 0 auto 20px;
+  color: #e0ad70;
+}
+.not-found p {
+  color: #f0dabb;
+}
+@media (max-width: 1100px) {
+  .content .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .content .settings-grid,
+  .content .stats-columns,
+  .content .diary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .content .history-card {
+    grid-template-columns: 108px minmax(0, 1fr) 165px;
+    gap: 16px;
+  }
+}
+@media (max-width: 850px) {
+  .content:not(.immersive-content) {
+    padding: 22px 16px 64px;
+  }
+  .content :is(.page-heading, .atlas-heading) {
+    padding: 19px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 22px;
+    background-image: linear-gradient(90deg, #0c1727ed, #0e192980), var(--landscape);
+  }
+  .content :is(.page-heading, .atlas-heading) .button {
+    max-width: 100%;
+    align-self: flex-start;
+  }
+}
+@media (max-width: 620px) {
+  .content .history-card {
+    grid-template-columns: 82px minmax(0, 1fr);
+    padding: 18px;
+    gap: 14px;
+  }
+  .history-card .history-progress {
+    grid-column: 1/-1;
+    border: 0;
+    border-top: 2px dashed #906341;
+    padding: 14px 0 0;
+  }
+  .history-card .history-icon img {
+    height: 54px;
+  }
+  .history-card h2 {
+    font-size: 17px;
+  }
+  .history-card .eyebrow,
+  .content .metric .eyebrow {
+    font-size: 8px;
+  }
+  .content .metric {
+    padding: 12px;
+  }
+  .metric .counter {
+    font-size: 18px;
+  }
+  .content .stats-columns .panel,
+  .content .settings-grid > .panel,
+  .content .diary-modal {
+    padding: 16px;
+  }
+  .content .diary-entry {
+    padding-right: 16px;
+  }
+  .content .entry-top {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .content .diary-modal .form-stack {
+    gap: 12px;
+  }
+  .content .diary-modal textarea {
+    height: 155px;
+  }
+  .settings-grid .rail-print {
+    width: 68px;
+  }
+  .settings-grid .toggle-row,
+  .audio-preferences .volume-setting {
+    gap: 8px;
+  }
+  .settings-grid .toggle-row:has(select) {
+    flex-wrap: wrap;
+  }
+  .settings-grid .preferences select {
+    max-width: 100%;
+  }
+  .settings-grid .audio-preferences {
+    padding: 12px;
+  }
+  .content .chart-foot {
+    gap: 14px;
+  }
+  .radio-overlay .radio-panel {
+    padding: 9px;
+  }
+  .receiver {
+    gap: 6px;
+  }
+  .dial-glass {
+    font-size: 8px;
+    padding: 8px;
+  }
+  .radio-overlay .radio-panel .player-main,
+  .radio-overlay .player-extra {
+    padding: 12px;
+  }
+  .radio-panel .player-volume input {
+    width: 85px;
+  }
+  .radio-panel .track-info {
+    flex: 1 1 calc(100% - 64px);
+  }
+  .radio-panel .player-controls {
+    margin-right: auto;
+  }
+  .radio-panel .playlist-tracks button {
+    flex-wrap: wrap;
+  }
+  .radio-panel .playlist-tracks strong {
+    max-width: calc(100% - 36px);
+  }
+  .radio-panel .playlist-tracks button small {
+    flex: 1 0 100%;
+    padding-left: 24px;
+  }
+}
