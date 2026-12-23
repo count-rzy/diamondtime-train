@@ -30,6 +30,7 @@ import { DiaryPage, StatisticsPage, SettingsPage } from './OtherPages'
 import MusicPlayer from './MusicPlayer'
 import { CompartmentOverlayContext } from './CompartmentOverlays'
 import Scene from './Scene'
+import Attribution from './Attribution'
 import { TrainAudioProvider, TrainSoundStatus } from './TrainAudio'
 
 const links = () => [
@@ -106,6 +107,7 @@ function Shell() {
                   <small>{t('ui.traveler')}</small>
                 </div>
               </div>
+              <Attribution className="sidebar-copyright" />
             </div>
           </div>
         </aside>

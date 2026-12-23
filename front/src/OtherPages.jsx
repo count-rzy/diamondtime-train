@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, BookOpen, Check, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
 import { api } from './api'
 import DataManagement from './DataManagement'
+import Attribution from './Attribution'
 import { getLanguage, setLanguage, formatNumber } from './i18n'
 import { useTrainAudio } from './TrainAudio'
 import { useAuth } from './Auth'
@@ -757,6 +758,7 @@ export function SettingsPage() {
           )}
         </section>
       </div>
+      <Attribution className="settings-copyright" />
     </>
   )
 }

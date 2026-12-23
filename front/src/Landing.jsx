@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { useAuth } from './Auth'
 import Compartment from './Compartment'
+import Attribution from './Attribution'
 
 export default function Landing() {
   useLanguage()
@@ -76,6 +77,7 @@ export default function Landing() {
       </section>
       <footer className="landing-footer">
         ✦ LAST TRAIN <span>{t('ui.made_for_the_miles_that_matter')}</span>
+        <Attribution className="landing-copyright" />
       </footer>
     </main>
   )

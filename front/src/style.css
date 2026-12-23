@@ -4136,3 +4136,37 @@ button.notebook-object {
     font-size: 18px;
   }
 }
+
+/* Copyright notice: visible without competing with the journey artwork. */
+.copyright-notice {
+  display: block;
+  color: var(--muted);
+  font-family: 'DM Sans', 'Noto Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.sidebar-copyright {
+  margin: 14px 8px 10px;
+  padding-top: 12px;
+  border-top: 1px solid #354155;
+}
+.settings-copyright {
+  margin: 22px 4px 0;
+  text-align: right;
+}
+.landing-footer .landing-copyright {
+  color: #9aaabc;
+  font-size: 10px;
+}
+@media (max-width: 650px) {
+  .landing-footer {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .settings-copyright {
+    text-align: left;
+  }
+}
