@@ -46,7 +46,7 @@ def request(url):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--zip", default=str(ROOT / "dist" / "LastTrain-v1.0.0-exp.2-Windows-x64.zip"))
+    parser.add_argument("--zip", default=str(ROOT / "dist" / "LastTrain-v1.5.0-Windows-x64.zip"))
     parser.add_argument("--browser", action="store_true")
     parser.add_argument("--replacement-zip")
     parser.add_argument("--allow-older-browser-log", action="store_true")
